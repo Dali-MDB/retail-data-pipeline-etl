@@ -1,0 +1,11 @@
+﻿# Ignore environment files, Airflow logs, Python cache, and temporary files
+.env
+__pycache__/
+*.pyc
+logs/
+*.log
+
+README_LOCAL.md
+
+
+venv/
