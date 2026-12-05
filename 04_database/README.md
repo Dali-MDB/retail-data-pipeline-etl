@@ -4,7 +4,7 @@ The warehouse uses `retail_dw` and the `staging`, `dw`, and `audit` schemas. Run
 
 ## 1. Set up the database
 
-Set `PGHOST`, `PGPORT`, and `PGUSER` for your server and configure authentication with libpq, for example using a password file. Use an account that can create the database and objects for this setup.
+Set `PGHOST`, `PGPORT`, and `PGUSER` for your server and configure authentication with libpq, for example using a password file. Use a database administrator who can create the database, objects, and group roles for this setup.
 
 ```powershell
 python -m pip install psycopg2-binary
@@ -14,7 +14,10 @@ Get-ChildItem 04_database/0[0-4]_*.sql | Sort-Object Name | ForEach-Object {
     psql -X -v ON_ERROR_STOP=1 -f $_.FullName
     if ($LASTEXITCODE -ne 0) { throw "Database setup failed in $($_.Name)" }
 }
+psql -X -v ON_ERROR_STOP=1 -f 04_database/06_rbac_and_rls.sql
 ```
+
+To upgrade a database already set up with the previous Member 2 scripts, pause loads and direct product writes. Run `03_create_audit_tables.sql`, `04_functions_and_procedures.sql`, and `06_rbac_and_rls.sql` in that order as their owner and role administrator. Existing sales and audits stay in place. Historical audit rows have a null actor because the previous version did not capture it.
 
 ## 2. Load and validate Day 1
 
@@ -33,9 +36,29 @@ python 04_database/load_batch.py --batch-name day2-valid --products 02_data/raw/
 python 04_database/load_batch.py --batch-name day2-corrupted --sales 02_data/processed/day2_corrupted/validated_records.csv --rejected 02_data/quarantine/rejected_records.csv
 psql -X -f 04_database/validation_queries.sql
 psql -X -f 04_database/07_transaction_rollback_demo.sql
+psql -X -f 04_database/08_query_optimization.sql
+psql -X -f 04_database/09_access_control_demo.sql
 ```
 
 The valid batch adds 20 PASS sales and changes three product prices using Type 1 updates. An exact replay adds zero sales and makes zero product changes. The corrupted batch adds two REVIEW sales and quarantines six REJECT rows. The final warehouse contains 43,922 sales, including 255 REVIEW. The rollback demo forces a product foreign-key violation after a sale and a price change have been applied within the transaction. It asserts that the sale, price, staging, and audit changes were rolled back.
+
+Run the query-plan comparison as the warehouse owner. Run the access-control demonstration as a superuser in a workshop database. It creates temporary demonstration roles and rolls them back. The [validation evidence](../07_governance_and_evidence/postgresql_validation.md) includes the measured plans and the permissions tested with login accounts.
+
+## Database access and audits
+
+| Group role | Access |
+|---|---|
+| `etl_service` | Staging writes, the batch procedure, and the limited run summary used by the CLI |
+| `bi_analyst` | Read-only access to the warehouse across all stores |
+| `store_manager` | Read-only access to sales and store rows assigned to the authenticated login, plus shared date and product dimensions |
+| `auditor` | Read-only access to batch logs, quarantine, and product change history |
+
+Grant roles to existing login accounts. For example, after loading Day 1 an administrator can assign a store with the following SQL. Keep store-only accounts separate from analyst accounts because PostgreSQL combines permissive policies. Remove the store assignments when retiring a login.
+
+```sql
+GRANT store_manager TO manager_login;
+INSERT INTO audit.store_manager_store (manager_role, store_key) VALUES ('manager_login', 1);
+```
 
 ## File provenance
 
@@ -49,4 +72,4 @@ Provide a stable, unique `--batch-name` for each incoming batch. Use the same na
 
 The loader accepts final KNIME sales headers by column name. It preserves `business_check`, `revenue_check`, `quality_status`, and the two revenue audit amounts. Sales with REJECT status go to `audit.rejected_records`. An invalid PASS or REVIEW row stops the load, including dimension changes and audit writes in the same transaction. Fact references are enforced for date, product, and store keys. The handoff supplies no customer dimension.
 
-Airflow can invoke `load_batch.py` in one task and pass the exported CSV paths. A caller using its own PostgreSQL connection can use `load_batch(connection, ...)` with a dedicated connection, or implement the same transaction boundary around staging and `CALL dw.load_staged_batch(batch_name, initial)`. The connection role needs schema access and privileges for staging, warehouse writes, audit writes, sequences, temporary tables, and the procedure. Successful batches are recorded in `audit.etl_run_log`. Retain the original CSVs and capture CLI errors in the orchestration task logs for failed batches.
+Airflow can invoke `load_batch.py` in one task using a login granted `etl_service`. A caller using its own PostgreSQL connection can use `load_batch(connection, ...)` with a dedicated connection, or implement the same transaction boundary around staging and `CALL dw.load_staged_batch(batch_name, initial)`. The procedure writes to the warehouse under the database owner's privileges. Successful batches are recorded in `audit.etl_run_log`. The CLI records failures in `audit.failed_loads` after rollback when PostgreSQL is reachable. The product trigger records old and new values and the authenticated actor for batch and direct product updates. Retain the original CSVs and task logs for investigation.

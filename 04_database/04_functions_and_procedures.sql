@@ -1,7 +1,8 @@
 BEGIN;
 
 CREATE OR REPLACE PROCEDURE dw.load_staged_batch(p_batch_name text, p_initial boolean DEFAULT false)
-LANGUAGE plpgsql AS $procedure$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp
+AS $procedure$
 DECLARE
     v_dates bigint;
     v_products bigint;
@@ -129,11 +130,7 @@ BEGIN
         coalesce(brand_clean, btrim(brand)), unit_cost, list_price
     FROM staging.stg_dim_product;
 
-    INSERT INTO audit.dim_change_audit (batch_name, product_key, old_values, new_values)
-    SELECT p_batch_name, p.product_key, to_jsonb(d), to_jsonb(p)
-    FROM incoming_products p JOIN dw.dim_product d USING (product_key)
-    WHERE ROW(d.*) IS DISTINCT FROM ROW(p.*);
-
+    PERFORM set_config('retail_audit.batch_name', p_batch_name, true);
     INSERT INTO dw.dim_product AS d
     SELECT * FROM incoming_products
     ON CONFLICT (product_key) DO UPDATE SET
@@ -142,6 +139,7 @@ BEGIN
          EXCLUDED.brand, EXCLUDED.unit_cost, EXCLUDED.list_price)
     WHERE d IS DISTINCT FROM EXCLUDED;
     GET DIAGNOSTICS v_products = ROW_COUNT;
+    PERFORM set_config('retail_audit.batch_name', '', true);
 
     INSERT INTO dw.dim_store AS d
     SELECT store_key, store_id, store_name_clean, city_clean, region_clean, store_type_clean, opened_on
@@ -188,5 +186,7 @@ BEGIN
     DROP TABLE incoming_sales, incoming_products;
 END;
 $procedure$;
+
+REVOKE EXECUTE ON PROCEDURE dw.load_staged_batch(text, boolean) FROM PUBLIC;
 
 COMMIT;

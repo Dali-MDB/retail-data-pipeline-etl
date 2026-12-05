@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import os
+import sys
 from contextlib import closing
 from pathlib import Path
 
@@ -109,10 +110,22 @@ def main():
 
     try:
         with closing(psycopg2.connect(args.dsn or "", **settings)) as connection:
-            summary = load_batch(
-                connection, batch_name=args.batch_name, initial=args.initial, dates=args.dates,
-                products=args.products, stores=args.stores, sales=args.sales, rejected=args.rejected,
-            )
+            try:
+                summary = load_batch(
+                    connection, batch_name=args.batch_name, initial=args.initial, dates=args.dates,
+                    products=args.products, stores=args.stores, sales=args.sales, rejected=args.rejected,
+                )
+            except (psycopg2.Error, OSError, ValueError, csv.Error) as error:
+                # The load has rolled back. Record diagnostics in a separate transaction.
+                try:
+                    with connection, connection.cursor() as cursor:
+                        cursor.execute(
+                            "SELECT audit.record_failed_load(%s, %s, %s, %s)",
+                            (args.batch_name, args.initial, type(error).__name__, getattr(error, "pgcode", None)),
+                        )
+                except psycopg2.Error as audit_error:
+                    print(f"Could not record the failed load ({type(audit_error).__name__}).", file=sys.stderr)
+                raise
     except (psycopg2.Error, OSError, ValueError, csv.Error) as error:
         parser.exit(1, f"{error}\n")
     print(json.dumps(summary))
