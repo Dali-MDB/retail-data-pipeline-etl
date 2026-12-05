@@ -1,0 +1,5 @@
+sale_id,failure_type,expected_detection
+43901,Duplicate primary key,sale_id already exists in Day 2; test uniqueness/PK enforcement
+43930,Invalid foreign key,customer_key=2001 is outside the confirmed range 1-2000
+43931,Missing required value,product_key is intentionally NULL/empty
+43932,Business-rule violation,quantity=0 violates quantity > 0
