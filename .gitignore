@@ -9,3 +9,5 @@ README_LOCAL.md
 
 
 venv/
+
+.venv-wsl/
