@@ -1,2 +1,19 @@
 ﻿# Tested headless KNIME CLI command for Airflow BashOperator
+# Uses NodePit Batch Executor (com.nodepit.batch.application.NodePitBatchExecutor)
+# wrapped by 05_airflow/scripts/run_knime.py to inject dynamic batch paths.
 
+# Day 1 (Full Load)
+python3 05_airflow/scripts/run_knime.py --batch day1
+
+# Day 2 (Incremental Load)
+python3 05_airflow/scripts/run_knime.py --batch day2
+
+# Underlying NodePit Batch CLI invoked by run_knime.py:
+# "$KNIME_BIN" -nosplash --launcher.suppressErrors \
+#   -application com.nodepit.batch.application.NodePitBatchExecutor \
+#   -data "$WIN_ROOT\03_knime\tmp_ws" \
+#   -r --no-save \
+#   "$WIN_ROOT\03_knime\<patched_temp>.knwf"
+
+# Dry Run (writes to 02_data/processed/test_run without touching day1/ or quarantine/)
+python3 05_airflow/scripts/run_knime.py --batch day1 --out-dir test_run
