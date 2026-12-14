@@ -1,0 +1,212 @@
+CompileCommand: exclude org/eclipse/jdt/internal/core/dom/rewrite/ASTRewriteAnalyzer.getExtendedRange bool exclude = true
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "output_dim_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "output_dim_product_path"
+WARN 	 main Node	 Node created an empty data table.
+WARN 	 main Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "output_dim_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "output_dim_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "output_dim_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "output_dim_product_path"
+ERROR	 KNIME-Worker-9-CSV Reader 3:5 Node	 Execute failed: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\raw_data\dim_store.csv does not exist.
+org.knime.core.node.InvalidSettingsException: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\raw_data\dim_store.csv does not exist.
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:274)
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:224)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getRootPath(AbstractFileChooserPathAccessor.java:323)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getFSPaths(AbstractFileChooserPathAccessor.java:230)
+	at org.knime.filehandling.core.node.table.reader.paths.Path$1.getItems(Path.java:103)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.getPaths(CommonTableReaderNodeModel.java:211)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.execute(CommonTableReaderNodeModel.java:174)
+	at org.knime.core.node.NodeModel.executeModel(NodeModel.java:605)
+	at org.knime.core.node.Node.invokeFullyNodeModelExecute(Node.java:1341)
+	at org.knime.core.node.Node.execute(Node.java:1039)
+	at org.knime.core.node.workflow.NativeNodeContainer.performExecuteNode(NativeNodeContainer.java:618)
+	at org.knime.core.node.exec.LocalNodeExecutionJob.mainExecute(LocalNodeExecutionJob.java:98)
+	at org.knime.core.node.workflow.NodeExecutionJob.internalRun(NodeExecutionJob.java:202)
+	at org.knime.core.node.workflow.NodeExecutionJob.run(NodeExecutionJob.java:121)
+	at org.knime.core.util.ThreadUtils$RunnableWithContextImpl.runWithContext(ThreadUtils.java:369)
+	at org.knime.core.util.ThreadUtils$RunnableWithContext.run(ThreadUtils.java:223)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source)
+	at org.knime.core.util.ThreadPool$MyFuture.run(ThreadPool.java:143)
+	at org.knime.core.util.ThreadPool$Worker.run(ThreadPool.java:277)
+ERROR	 KNIME-Worker-12-CSV Reader 3:6 Node	 Execute failed: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\raw_data\dim_date.csv does not exist.
+org.knime.core.node.InvalidSettingsException: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\raw_data\dim_date.csv does not exist.
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:274)
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:224)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getRootPath(AbstractFileChooserPathAccessor.java:323)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getFSPaths(AbstractFileChooserPathAccessor.java:230)
+	at org.knime.filehandling.core.node.table.reader.paths.Path$1.getItems(Path.java:103)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.getPaths(CommonTableReaderNodeModel.java:211)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.execute(CommonTableReaderNodeModel.java:174)
+	at org.knime.core.node.NodeModel.executeModel(NodeModel.java:605)
+	at org.knime.core.node.Node.invokeFullyNodeModelExecute(Node.java:1341)
+	at org.knime.core.node.Node.execute(Node.java:1039)
+	at org.knime.core.node.workflow.NativeNodeContainer.performExecuteNode(NativeNodeContainer.java:618)
+	at org.knime.core.node.exec.LocalNodeExecutionJob.mainExecute(LocalNodeExecutionJob.java:98)
+	at org.knime.core.node.workflow.NodeExecutionJob.internalRun(NodeExecutionJob.java:202)
+	at org.knime.core.node.workflow.NodeExecutionJob.run(NodeExecutionJob.java:121)
+	at org.knime.core.util.ThreadUtils$RunnableWithContextImpl.runWithContext(ThreadUtils.java:369)
+	at org.knime.core.util.ThreadUtils$RunnableWithContext.run(ThreadUtils.java:223)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source)
+	at org.knime.core.util.ThreadPool$MyFuture.run(ThreadPool.java:143)
+	at org.knime.core.util.ThreadPool$Worker.run(ThreadPool.java:277)
+ERROR	 KNIME-Worker-5-CSV Reader 3:2 Node	 Execute failed: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\raw_data\dim_product.csv does not exist.
+org.knime.core.node.InvalidSettingsException: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\raw_data\dim_product.csv does not exist.
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:274)
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:224)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getRootPath(AbstractFileChooserPathAccessor.java:323)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getFSPaths(AbstractFileChooserPathAccessor.java:230)
+	at org.knime.filehandling.core.node.table.reader.paths.Path$1.getItems(Path.java:103)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.getPaths(CommonTableReaderNodeModel.java:211)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.execute(CommonTableReaderNodeModel.java:174)
+	at org.knime.core.node.NodeModel.executeModel(NodeModel.java:605)
+	at org.knime.core.node.Node.invokeFullyNodeModelExecute(Node.java:1341)
+	at org.knime.core.node.Node.execute(Node.java:1039)
+	at org.knime.core.node.workflow.NativeNodeContainer.performExecuteNode(NativeNodeContainer.java:618)
+	at org.knime.core.node.exec.LocalNodeExecutionJob.mainExecute(LocalNodeExecutionJob.java:98)
+	at org.knime.core.node.workflow.NodeExecutionJob.internalRun(NodeExecutionJob.java:202)
+	at org.knime.core.node.workflow.NodeExecutionJob.run(NodeExecutionJob.java:121)
+	at org.knime.core.util.ThreadUtils$RunnableWithContextImpl.runWithContext(ThreadUtils.java:369)
+	at org.knime.core.util.ThreadUtils$RunnableWithContext.run(ThreadUtils.java:223)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source)
+	at org.knime.core.util.ThreadPool$MyFuture.run(ThreadPool.java:143)
+	at org.knime.core.util.ThreadPool$Worker.run(ThreadPool.java:277)
+ERROR	 KNIME-Worker-10-CSV Reader 3:1 Node	 Execute failed: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\02_data\day2\fact_sales_corrupted.csv does not exist.
+org.knime.core.node.InvalidSettingsException: The specified file C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality\02_data\day2\fact_sales_corrupted.csv does not exist.
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:274)
+	at org.knime.core.node.util.CheckUtils.checkSetting(CheckUtils.java:224)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getRootPath(AbstractFileChooserPathAccessor.java:323)
+	at org.knime.filehandling.core.defaultnodesettings.filechooser.AbstractFileChooserPathAccessor.getFSPaths(AbstractFileChooserPathAccessor.java:230)
+	at org.knime.filehandling.core.node.table.reader.paths.Path$1.getItems(Path.java:103)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.getPaths(CommonTableReaderNodeModel.java:211)
+	at org.knime.filehandling.core.node.table.reader.CommonTableReaderNodeModel.execute(CommonTableReaderNodeModel.java:174)
+	at org.knime.core.node.NodeModel.executeModel(NodeModel.java:605)
+	at org.knime.core.node.Node.invokeFullyNodeModelExecute(Node.java:1341)
+	at org.knime.core.node.Node.execute(Node.java:1039)
+	at org.knime.core.node.workflow.NativeNodeContainer.performExecuteNode(NativeNodeContainer.java:618)
+	at org.knime.core.node.exec.LocalNodeExecutionJob.mainExecute(LocalNodeExecutionJob.java:98)
+	at org.knime.core.node.workflow.NodeExecutionJob.internalRun(NodeExecutionJob.java:202)
+	at org.knime.core.node.workflow.NodeExecutionJob.run(NodeExecutionJob.java:121)
+	at org.knime.core.util.ThreadUtils$RunnableWithContextImpl.runWithContext(ThreadUtils.java:369)
+	at org.knime.core.util.ThreadUtils$RunnableWithContext.run(ThreadUtils.java:223)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Unknown Source)
+	at java.base/java.util.concurrent.FutureTask.run(Unknown Source)
+	at org.knime.core.util.ThreadPool$MyFuture.run(ThreadPool.java:143)
+	at org.knime.core.util.ThreadPool$Worker.run(ThreadPool.java:277)
+Knime:
+Java was started but returned exit code=30
+-Dorg.apache.cxf.bus.factory=org.knime.cxf.core.fragment.KNIMECXFBusFactory
+-Dorg.apache.cxf.transport.http.forceURLConnection=true
+-XX:-UseBASE64Intrinsics
+-server
+-Dsun.java2d.d3d=false
+-Dosgi.classloader.lock=classname
+-XX:+UnlockDiagnosticVMOptions
+-XX:-UseBASE64Intrinsics
+-Dsun.net.client.defaultReadTimeout=0
+-Dknime.xml.disable_external_entities=true
+-Dcomm.disable_dynamic_service=true
+-Dp2.trustedAuthorities=https://update.knime.com
+-Declipse.e4.inject.javax.warning=false
+-Dorg.eclipse.ecf.provider.filetransfer.excludeContributors=org.eclipse.ecf.provider.filetransfer.httpclientjava
+--add-opens=java.base/java.lang=ALL-UNNAMED
+--add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+--add-opens=java.base/java.net=ALL-UNNAMED
+--add-opens=java.base/java.nio=ALL-UNNAMED
+--add-opens=java.base/java.nio.channels=ALL-UNNAMED
+--add-opens=java.base/java.util=ALL-UNNAMED
+--add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+--add-opens=java.base/sun.nio=ALL-UNNAMED
+--add-opens=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED
+--add-opens=java.base/sun.net.www.protocol.http=ALL-UNNAMED
+--add-opens=java.base/sun.net.www.protocol.https=ALL-UNNAMED
+--add-opens=java.base/java.util.regex=ALL-UNNAMED
+-Xmx2048m
+-Dorg.eclipse.swt.browser.IEVersion=11001
+-Dsun.awt.noerasebackground=true
+-Dequinox.statechange.timeout=30000
+-Dswt.autoScale.updateOnRuntime=false
+-Djdk.httpclient.allowRestrictedHeaders=content-length
+-XX:CompileCommand=exclude org.eclipse.jdt.internal.core.dom.rewrite.ASTRewriteAnalyzer::getExtendedRange
+-Darrow.enable_unsafe_memory_access=true
+-Darrow.memory.debug.allocator=false
+-Darrow.enable_null_check_for_get=false
+--add-opens=java.security.jgss/sun.security.jgss.krb5=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.jgss=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.jgss.spi=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.krb5.internal=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED
+-Djava.class.path=C:\Users\AMAZON TECH\AppData\Local\Programs\KNIME\\plugins/org.eclipse.equinox.launcher_1.7.0.v20250519-0528.jar
+-os win32
+-ws win32
+-arch x86_64
+-launcher C:\Users\AMAZON TECH\AppData\Local\Programs\KNIME\knime.exe
+-name Knime
+--launcher.library C:\Users\AMAZON TECH\AppData\Local\Programs\KNIME\\plugins/org.eclipse.equinox.launcher.win32.win32.x86_64_1.2.1300.v20250331-1702\eclipse_11911.dll
+-startup C:\Users\AMAZON TECH\AppData\Local\Programs\KNIME\\plugins/org.eclipse.equinox.launcher_1.7.0.v20250519-0528.jar
+--launcher.overrideVmargs
+-application com.nodepit.batch.application.NodePitBatchExecutor
+-data D:\projects\python\data_engineering\retail-data-pipeline-etl\03_knime\tmp_ws
+-r
+--no-save
+-v=input_fact_date;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\raw\day1\dim_date.csv;String
+-v=input_fact_product;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\raw\day1\dim_product.csv;String
+-v=input_fact_store;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\raw\day1\dim_store.csv;String
+-v=input_fact_sales;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\raw\day1\fact_sales.csv;String
+-v=output_dim_date;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\dim_date_processed.csv;String
+-v=output_dim_product;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\dim_product_processed.csv;String
+-v=output_dim_store;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\dim_store_processed.csv;String
+-v=output_fact_sales_processed;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\fact_sales_processed.csv;String
+-v=output_fact_sales_validated;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\validated_records.csv;String
+-v=output_fact_sales_pass;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\fact_sales_pass.csv;String
+-v=output_fact_sales_review;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\fact_sales_review.csv;String
+-v=output_fact_sales_rejected;D:\projects\python\data_engineering\retail-data-pipeline-etl\02_data\processed\test_run\rejected_records.csv;String D:\projects\python\data_engineering\retail-data-pipeline-etl\03_knime\retail_data_prep.knwf
+-vm C:\Users\AMAZON TECH\AppData\Local\Programs\KNIME\\plugins/org.knime.binary.jre.win32.x86_64_21.0.9.20261119/jre/bin/server/jvm.dll
+-vmargs
+-Dorg.apache.cxf.bus.factory=org.knime.cxf.core.fragment.KNIMECXFBusFactory
+-Dorg.apache.cxf.transport.http.forceURLConnection=true
+-XX:-UseBASE64Intrinsics
+-server
+-Dsun.java2d.d3d=false
+-Dosgi.classloader.lock=classname
+-XX:+UnlockDiagnosticVMOptions
+-XX:-UseBASE64Intrinsics
+-Dsun.net.client.defaultReadTimeout=0
+-Dknime.xml.disable_external_entities=true
+-Dcomm.disable_dynamic_service=true
+-Dp2.trustedAuthorities=https://update.knime.com
+-Declipse.e4.inject.javax.warning=false
+-Dorg.eclipse.ecf.provider.filetransfer.excludeContributors=org.eclipse.ecf.provider.filetransfer.httpclientjava
+--add-opens=java.base/java.lang=ALL-UNNAMED
+--add-opens=java.base/java.lang.invoke=ALL-UNNAMED
+--add-opens=java.base/java.net=ALL-UNNAMED
+--add-opens=java.base/java.nio=ALL-UNNAMED
+--add-opens=java.base/java.nio.channels=ALL-UNNAMED
+--add-opens=java.base/java.util=ALL-UNNAMED
+--add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+--add-opens=java.base/sun.nio=ALL-UNNAMED
+--add-opens=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED
+--add-opens=java.base/sun.net.www.protocol.http=ALL-UNNAMED
+--add-opens=java.base/sun.net.www.protocol.https=ALL-UNNAMED
+--add-opens=java.base/java.util.regex=ALL-UNNAMED
+-Xmx2048m
+-Dorg.eclipse.swt.browser.IEVersion=11001
+-Dsun.awt.noerasebackground=true
+-Dequinox.statechange.timeout=30000
+-Dswt.autoScale.updateOnRuntime=false
+-Djdk.httpclient.allowRestrictedHeaders=content-length
+-XX:CompileCommand=exclude org.eclipse.jdt.internal.core.dom.rewrite.ASTRewriteAnalyzer::getExtendedRange
+-Darrow.enable_unsafe_memory_access=true
+-Darrow.memory.debug.allocator=false
+-Darrow.enable_null_check_for_get=false
+--add-opens=java.security.jgss/sun.security.jgss.krb5=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.jgss=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.jgss.spi=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.krb5.internal=ALL-UNNAMED
+--add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED
+-Djava.class.path=C:\Users\AMAZON TECH\AppData\Local\Programs\KNIME\\plugins/org.eclipse.equinox.launcher_1.7.0.v20250519-0528.jar 
