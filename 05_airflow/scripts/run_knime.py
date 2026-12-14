@@ -24,6 +24,20 @@ def to_win_path(linux_path: Path) -> str:
     return subprocess.check_output(["wslpath", "-w", str(linux_path)], text=True).strip()
 
 
+def resolve_input_csv(raw_dir: Path, fallback_dir: Path, candidates: tuple[str, ...]) -> Path:
+    """Return the first matching CSV in raw_dir, falling back to fallback_dir."""
+    search_dirs = (raw_dir,) if raw_dir == fallback_dir else (raw_dir, fallback_dir)
+    for directory in search_dirs:
+        for name in candidates:
+            candidate = directory / name
+            if candidate.exists():
+                return candidate
+    raise FileNotFoundError(
+        f"None of {candidates} found in {raw_dir}"
+        + (f" or {fallback_dir}" if fallback_dir != raw_dir else "")
+    )
+
+
 def patch_knwf(
     src_knwf: Path,
     dst_knwf: Path,
@@ -57,6 +71,15 @@ def patch_knwf(
                         break
 
                 if hardcoded_base in text:
+                    specific_replacements = {
+                        f"{hardcoded_base}\\raw_data\\fact_sales.csv": node_paths["179"],
+                        f"{hardcoded_base}\\raw_data\\dim_date.csv": node_paths["182"],
+                        f"{hardcoded_base}\\raw_data\\dim_product.csv": node_paths["185"],
+                        f"{hardcoded_base}\\raw_data\\dim_store.csv": node_paths["186"],
+                        f"{hardcoded_base}\\output\\rejected_records.csv": node_paths["191"],
+                    }
+                    for old_path, new_path in specific_replacements.items():
+                        text = text.replace(old_path, new_path)
                     text = text.replace(f"{hardcoded_base}\\raw_data", win_raw_dir)
                     text = text.replace(f"{hardcoded_base}\\output", win_out_dir)
                     modified = True
@@ -82,6 +105,7 @@ def main() -> None:
     out_name = args.out_dir or args.batch
 
     raw_dir = project_root / "02_data" / "raw" / args.batch
+    fallback_dir = project_root / "02_data" / "raw" / "day1"
     out_dir = project_root / "02_data" / "processed" / out_name
     quarantine_dir = out_dir if args.out_dir else (project_root / "02_data" / "quarantine")
     ws_dir = project_root / "03_knime" / "tmp_ws"
@@ -91,14 +115,19 @@ def main() -> None:
     quarantine_dir.mkdir(parents=True, exist_ok=True)
     ws_dir.mkdir(parents=True, exist_ok=True)
 
+    fact_sales_csv = resolve_input_csv(raw_dir, fallback_dir, (f"fact_sales_{args.batch}.csv", "fact_sales.csv"))
+    dim_date_csv = resolve_input_csv(raw_dir, fallback_dir, ("dim_date.csv",))
+    dim_product_csv = resolve_input_csv(raw_dir, fallback_dir, ("dim_product_updates.csv", "dim_product.csv"))
+    dim_store_csv = resolve_input_csv(raw_dir, fallback_dir, ("dim_store.csv",))
+
     win_raw_dir = to_win_path(raw_dir)
     win_out_dir = to_win_path(out_dir)
 
     node_paths = {
-        "179": to_win_path(raw_dir / "fact_sales.csv"),
-        "182": to_win_path(raw_dir / "dim_date.csv"),
-        "185": to_win_path(raw_dir / "dim_product.csv"),
-        "186": to_win_path(raw_dir / "dim_store.csv"),
+        "179": to_win_path(fact_sales_csv),
+        "182": to_win_path(dim_date_csv),
+        "185": to_win_path(dim_product_csv),
+        "186": to_win_path(dim_store_csv),
         "188": to_win_path(out_dir / "fact_sales_processed.csv"),
         "191": to_win_path(quarantine_dir / "rejected_records.csv"),
         "193": to_win_path(out_dir / "validated_records.csv"),
