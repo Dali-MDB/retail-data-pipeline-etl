@@ -86,7 +86,7 @@ with DAG(
 
     load_staging = BashOperator(
         task_id="load_staging",
-        bash_command=f'cd "{PROJECT_ROOT}" && python3 05_airflow/scripts/load_staging.py --batch {BATCH_EXPR}',
+        bash_command=f'cd "{PROJECT_ROOT}" && python3 05_airflow/scripts/load_staging.py --batch {BATCH_EXPR} --include-quarantine',
     )
 
     run_dq_checks = BashOperator(
