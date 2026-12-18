@@ -4,6 +4,8 @@ The `retail_etl_pipeline` DAG ([dags/retail_etl_dag.py](dags/retail_etl_dag.py))
 
 `run_knime` → `load_staging` → `run_dq_checks` → `load_dw` → `audit_summary`
 
+For a clean pre-demo reset, exact baseline counts, and live presentation checklist, see [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md).
+
 ## 1. WSL2 Environment Setup
 
 Because Apache Airflow runs on Linux/WSL2 while KNIME and PostgreSQL run on Windows, export `.env` and absolute `AIRFLOW_*` paths in `Ubuntu-24.04` before invoking `airflow`:
