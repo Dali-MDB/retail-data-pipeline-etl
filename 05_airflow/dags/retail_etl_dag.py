@@ -79,26 +79,27 @@ with DAG(
     },
     tags=["retail", "etl", "knime", "postgres"],
 ) as dag:
+    #initialize the bash operator
     run_knime = BashOperator(
         task_id="run_knime",
         bash_command=f'cd "{PROJECT_ROOT}" && python3 05_airflow/scripts/run_knime.py --batch {BATCH_EXPR}',
     )
-
+    #the load staing 
     load_staging = BashOperator(
         task_id="load_staging",
         bash_command=f'cd "{PROJECT_ROOT}" && python3 05_airflow/scripts/load_staging.py --batch {BATCH_EXPR} --include-quarantine',
     )
-
+    #run checks
     run_dq_checks = BashOperator(
         task_id="run_dq_checks",
         bash_command=f'cd "{PROJECT_ROOT}" && python3 05_airflow/scripts/run_dq_checks.py --batch {BATCH_EXPR}',
     )
-
+    #load data wrangler
     load_dw = BashOperator(
         task_id="load_dw",
         bash_command=LOAD_DW_CMD,
     )
-
+    #audit summary
     audit_summary = BashOperator(
         task_id="audit_summary",
         bash_command=AUDIT_SUMMARY_CMD,
