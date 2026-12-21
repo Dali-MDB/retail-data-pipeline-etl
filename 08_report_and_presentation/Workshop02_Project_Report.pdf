@@ -1,0 +1,465 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 4133 >>
+stream
+0.6 w
+0.059 0.161 0.259 rg
+0.00 740.00 595.28 101.89 re f
+0.6 w
+0.055 0.486 0.482 rg
+0.00 734.00 595.28 6.00 re f
+BT /F2 10 Tf 0.369 0.918 0.831 rg 48.00 795.00 Td (ESI - APPLIED DATA ANALYTICS & DATA ENGINEERING) Tj ET
+BT /F2 22 Tf 1.000 1.000 1.000 rg 48.00 762.00 Td (Workshop #02: Reliable Retail Data Pipeline) Tj ET
+BT /F2 16 Tf 0.059 0.161 0.259 rg 48.00 680.00 Td (Final Technical Project Report) Tj ET
+BT /F1 11.5 Tf 0.114 0.306 0.537 rg 48.00 658.00 Td (Automated, Governed & ACID-Compliant End-to-End Architecture) Tj ET
+1.2 w 0.055 0.486 0.482 RG 48.00 646.00 m 547.00 646.00 l S
+BT /F2 12 Tf 0.059 0.161 0.259 rg 48.00 616.00 Td (Team Ownership & Deliverables) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 584.00 499.00 20.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 589.00 Td (Member) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 125.00 589.00 Td (Role) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 277.00 589.00 Td (Deliverables Owned) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 564.00 499.00 20.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 569.00 Td (Member 1) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 125.00 569.00 Td (KNIME & Data Prep Lead) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 277.00 569.00 Td (02_data/, 03_knime/, DQ Rules, Quarantine Split) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 544.00 499.00 20.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 549.00 Td (Member 2) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 125.00 549.00 Td (Database & Governance Lead) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 277.00 549.00 Td (04_database/ \(00-04, 06-09\), JSONB, RBAC/RLS, ACID) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 524.00 499.00 20.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 529.00 Td (Member 3) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 125.00 529.00 Td (Airflow & Integration Lead) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 277.00 529.00 Td (05_airflow/ DAG, Loaders, DQ Gate, WSL2 Execution) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 504.00 499.00 20.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 509.00 Td (Member 4) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 125.00 509.00 Td (Dashboard & Analytics Lead) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 277.00 509.00 Td (05_analytics_views.sql, Dict v2, Docs, Report & Slides) Tj ET
+BT /F2 12 Tf 0.059 0.161 0.259 rg 48.00 470.00 Td (Verified Headline Results) Tj ET
+0.6 w
+0.055 0.486 0.482 rg
+0.055 0.486 0.482 RG
+48.00 436.00 499.00 22.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 441.00 Td (Sales Loaded) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 153.00 441.00 Td (DQ Gate Status) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 253.00 441.00 Td (SCD1 Audit) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 353.00 441.00 Td (Index Scan) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 453.00 441.00 Td (Failed Loads) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 414.00 499.00 22.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 419.00 Td (43,920 \(D1+D2\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 153.00 419.00 Td (8 / 8 PASS) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 253.00 419.00 Td (3 Price Updates) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 353.00 419.00 Td (0.368 ms \(4 buf\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 453.00 419.00 Td (0 \(Rollback OK\)) Tj ET
+BT /F2 11 Tf 0.059 0.161 0.259 rg 48.00 376.00 Td (Architecture Flow:) Tj ET
+0.8 w
+0.937 0.965 1.000 rg
+0.114 0.306 0.537 RG
+48.00 324.00 499.00 40.00 re B
+BT /F2 9.6 Tf 0.059 0.161 0.259 rg 62.00 340.00 Td (Raw CSVs -> KNIME \(Prep & Quarantine\) -> Airflow \(WSL2\) -> PostgreSQL 4-Schema DW -> Power BI) Tj ET
+BT /F1 9.5 Tf 0.392 0.455 0.545 rg 48.00 280.00 Td (Academic Year 2025-2026  |  Course Modules [05] - [08]) Tj ET
+BT /F1 9.2 Tf 0.392 0.455 0.545 rg 48.00 264.00 Td (Stack: KNIME Analytics Platform, Apache Airflow, PostgreSQL 17/18 + JSONB, Power BI Desktop) Tj ET
+0.5 w 0.796 0.835 0.882 RG 48 38 m 547.28 38 l S
+BT /F1 7.8 Tf 0.392 0.455 0.545 rg 48 26 Td (ESI Workshop #02 - Reliable Retail Data Pipeline Report) Tj ET
+BT /F1 7.8 Tf 0.392 0.455 0.545 rg 503.28 26 Td (Page 1 of 3) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 11125 >>
+stream
+0.6 w
+0.059 0.161 0.259 rg
+0.00 804.00 595.28 37.89 re f
+BT /F2 13 Tf 1.000 1.000 1.000 rg 48.00 818.00 Td (1. Architecture & 2. KNIME Data Preparation) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 776.00 Td (1. Executive Summary & Architectural Justification) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 758.00 Td (Building on Workshop #01, this project upgrades static SQL scripts into an automated, governed,) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 744.50 Td (and ACID-compliant data pipeline. The 4-schema PostgreSQL warehouse \(retail_dw\) maps cleanly to) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 731.00 Td (the Medallion pattern: Bronze \(staging.* + raw CSVs\), Silver \(dw.* star schema with custom) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 717.50 Td (domain dw.positive_amount and CHECK constraints\), Gold \(analytics.* materialized & governance) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 704.00 Td (views\), and Governance Plane \(audit.* with hybrid JSONB storage, triggers, and RBAC/RLS\).) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 665.50 499.00 17.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 670.50 Td (Criterion) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 147.00 670.50 Td (Linked DBs) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 245.00 670.50 Td (PostgreSQL RDW \(Chosen\)) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 373.00 670.50 Td (Lakehouse) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 465.00 670.50 Td (Data Mesh) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 648.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 653.50 Td (OLAP Latency) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 147.00 653.50 Td (High \(network\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 245.00 653.50 Td (Sub-ms \(0.368 ms idx\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 373.00 653.50 Td (Moderate \(JVM\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 465.00 653.50 Td (Variable) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 631.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 636.50 Td (ACID Integrity) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 147.00 636.50 Td (Weak cross-DB) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 245.00 636.50 Td (Native PK/FK/CHECK) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 373.00 636.50 Td (File-level ACID) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 465.00 636.50 Td (Hard globally) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 614.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 619.50 Td (Audit / JSONB) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 147.00 619.50 Td (Limited) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 245.00 619.50 Td (Native JSONB payloads) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 373.00 619.50 Td (Strong) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 465.00 619.50 Td (Varies) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 597.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 602.50 Td (RBAC / RLS) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 147.00 602.50 Td (Fragmented) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 245.00 602.50 Td (Built-in roles + RLS) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 373.00 602.50 Td (Extra catalog) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 465.00 602.50 Td (Complex IAM) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 580.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 585.50 Td (<100K-Row Fit) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 147.00 585.50 Td (Poor history) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 245.00 585.50 Td (Optimal - right-sized) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 373.00 585.50 Td (Over-engineered) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 465.00 585.50 Td (Too complex) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 554.50 Td (2. KNIME Data Preparation & Quarantine Gate \(Member 1\)) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 536.50 Td (The workflow 03_knime/retail_data_prep.knwf uses Flow Variables \(String Configuration -> String) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 523.00 Td (to Path\) for CLI batch mode execution. Every sales record is classified into PASS \(43,647 Day 1;) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 509.50 Td (20 Day 2 valid\), REVIEW \(revenue diff > 0.02, 253 Day 1 preserved\), or REJECT \(business-rule) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 496.00 Td (failure, routed to rejected_records.csv and loaded as JSONB into audit.rejected_records\).) Tj ET
+BT /F2 10.5 Tf 0.055 0.486 0.482 rg 48.00 474.50 Td (2.1 Visual ETL \(KNIME\) vs. SQL / PL/pgSQL Comparison) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 447.50 499.00 17.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 452.50 Td (Dimension) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 158.00 452.50 Td (Visual ETL \(KNIME\)) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 355.00 452.50 Td (SQL / PL/pgSQL \(PostgreSQL\)) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 430.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 435.50 Td (Readability) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 435.50 Td (Intuitive canvas, interactive statistics) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 435.50 Td (Concise declarative code in Git) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 413.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 418.50 Td (Performance) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 418.50 Td (JVM row-oriented overhead on large joins) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 418.50 Td (Set-based optimizer, B-tree indexes) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 396.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 401.50 Td (Transactionality) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 401.50 Td (File-based outputs; no native rollback) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 401.50 Td (Native BEGIN / COMMIT / ROLLBACK) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 379.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 384.50 Td (Version Control) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 384.50 Td (.knwf archive hard to diff) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 384.50 Td (Line-by-line Git diffs & PR reviews) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 353.50 Td (3. PostgreSQL Warehouse, Governance & ACID \(Member 2\)) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 324.50 499.00 17.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 329.50 Td (Checkpoint) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 198.00 329.50 Td (Dates) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 240.00 329.50 Td (Products) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 288.00 329.50 Td (Stores) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 330.00 329.50 Td (Sales) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 382.00 329.50 Td (PASS) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 432.00 329.50 Td (REVIEW) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 482.00 329.50 Td (Quarantined) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 307.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 312.50 Td (Day 1 \(initial\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 312.50 Td (731) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 240.00 312.50 Td (400) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 288.00 312.50 Td (20) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 330.00 312.50 Td (43,900) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 382.00 312.50 Td (43,647) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 432.00 312.50 Td (253) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 482.00 312.50 Td (0) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 290.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 295.50 Td (Day 2 \(valid incr.\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 295.50 Td (731) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 240.00 295.50 Td (400) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 288.00 295.50 Td (20) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 330.00 295.50 Td (43,920) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 382.00 295.50 Td (43,667) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 432.00 295.50 Td (253) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 482.00 295.50 Td (0) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 273.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 278.50 Td (Day 2 \(corrupted test\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 278.50 Td (731) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 240.00 278.50 Td (400) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 288.00 278.50 Td (20) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 330.00 278.50 Td (43,922) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 382.00 278.50 Td (43,667) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 432.00 278.50 Td (255) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 482.00 278.50 Td (6) Tj ET
+BT /F1 9.1 Tf 0.200 0.250 0.330 rg 48.00 257.50 Td (SCD Type 1 Audit Trigger: audit_product_update \(AFTER UPDATE on dw.dim_product\) captured 3 price) Tj ET
+BT /F1 9.1 Tf 0.200 0.250 0.330 rg 48.00 244.00 Td (updates as JSONB: product_key 1 \(10.99 -> 11.49\), 2 \(34.99 -> 36.99\), 3 \(80.99 -> 84.99\). RBAC) Tj ET
+BT /F1 9.1 Tf 0.200 0.250 0.330 rg 48.00 230.50 Td (uses 4 NOLOGIN roles: etl_service, bi_analyst, store_manager \(RLS filtered via) Tj ET
+BT /F1 9.1 Tf 0.200 0.250 0.330 rg 48.00 217.00 Td (audit.can_read_store\(\)\), and auditor. ACID rollback proof \(07_transaction_rollback_demo.sql\)) Tj ET
+BT /F1 9.1 Tf 0.200 0.250 0.330 rg 48.00 203.50 Td (confirmed zero partial writes with SQLSTATE 23503 logged out-of-band in audit.failed_loads.) Tj ET
+BT /F2 10.5 Tf 0.055 0.486 0.482 rg 48.00 182.00 Td (3.1 Query Optimization \(08_query_optimization.sql, 43,922 rows\)) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 155.00 499.00 17.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 160.00 Td (Predicate \(2025-01-15\)) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 198.00 160.00 Td (Fact-Table Access Path) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 392.00 160.00 Td (Buffers Hit) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 472.00 160.00 Td (Time \(ms\)) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 138.00 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 143.00 Td (date_key + 0 = 20250115) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 143.00 Td (Seq Scan \(43,879 rows filtered\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 392.00 143.00 Td (667) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 472.00 143.00 Td (3.490) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 121.00 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 126.00 Td (date_key = 20250115) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 126.00 Td (Index Scan \(fact_sales_date_idx\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 392.00 126.00 Td (4) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 472.00 126.00 Td (0.368) Tj ET
+0.5 w 0.796 0.835 0.882 RG 48 38 m 547.28 38 l S
+BT /F1 7.8 Tf 0.392 0.455 0.545 rg 48 26 Td (ESI Workshop #02 - Reliable Retail Data Pipeline Report) Tj ET
+BT /F1 7.8 Tf 0.392 0.455 0.545 rg 503.28 26 Td (Page 2 of 3) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 8937 >>
+stream
+0.6 w
+0.059 0.161 0.259 rg
+0.00 804.00 595.28 37.89 re f
+BT /F2 12.5 Tf 1.000 1.000 1.000 rg 48.00 818.00 Td (4. Airflow  |  5. Analytics & BI  |  6. LLMs in DE  |  7. Demo) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 776.00 Td (4. Apache Airflow Orchestration & Incremental Loading \(Member 3\)) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 758.00 Td (The DAG retail_etl_pipeline runs natively in WSL2 \(Ubuntu 24.04\) chaining 6 sequential tasks:) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 744.50 Td (check_raw_files -> run_knime_prep -> load_staging -> run_dq_checks -> load_dw_incremental ->) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 731.00 Td (refresh_analytics_views. All credentials come from .env, with retries and failure callbacks) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 717.50 Td (enabled.) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 679.00 499.00 17.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 684.00 Td (Aspect) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 158.00 684.00 Td (Full Load \(day1\)) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 355.00 684.00 Td (Incremental Load \(day2+\)) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 662.00 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 667.00 Td (Scope) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 667.00 Td (Full baseline snapshot \(43,900 sales\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 667.00 Td (Delta rows only \(+20 sales, 3 updates\)) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 645.00 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 650.00 Td (I/O & Cost) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 650.00 Td (Higher write volume & duration) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 650.00 Td (Low latency, minimal write amplification) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 628.00 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 633.00 Td (Idempotency) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 158.00 633.00 Td (Clean initial count assertions) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 355.00 633.00 Td (Input fingerprint + PK checks prevent dupes) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 602.00 Td (5. Advanced SQL Analytics & Power BI v2 \(Member 4\)) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 584.00 Td (Workshop #01 queries were refactored into 4 refreshable materialized views \(with UNIQUE INDEX) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 570.50 Td (for concurrent refresh\) and 3 live governance views in 04_database/05_analytics_views.sql,) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 557.00 Td (queried strictly via the read-only bi_analyst role.) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 518.50 499.00 17.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 523.50 Td (Object \(analytics.*\)) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 198.00 523.50 Td (Type / Rows) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 274.00 523.50 Td (Advanced SQL Techniques & Purpose) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 501.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 506.50 Td (mv_monthly_summary) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 506.50 Td (Mat. View \(24\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 506.50 Td (CTEs, LAG\(\) MoM %, 3M rolling AVG\(\), YTD SUM\(\), DENSE_RANK\(\)) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 484.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 489.50 Td (mv_pareto_products) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 489.50 Td (Mat. View \(400\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 489.50 Td (DENSE_RANK\(\), cumulative share %, ABC Pareto tiers \(80/95/100\)) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 467.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 472.50 Td (mv_product_health_score) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 472.50 Td (Mat. View \(400\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 472.50 Td (PERCENT_RANK\(\) rev/margin + DQ pass %; Healthy/Watch/At Risk) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 450.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 455.50 Td (mv_store_health_score) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 455.50 Td (Mat. View \(20\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 455.50 Td (Store scorecard \(rev/ticket/DQ %\) + regional & overall ranks) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 433.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 438.50 Td (v_data_quality_summary) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 438.50 Td (Live View \(2+\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 438.50 Td (Batch DQ gate status, accepted/review/rejected, quarantine_rate_pc) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 416.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 421.50 Td (v_pipeline_freshness) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 421.50 Td (Live View \(1\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 421.50 Td (Latest batch, 43,920 sales, lag hrs, dim changes, HEALTHY banner) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 399.50 499.00 17.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 404.50 Td (v_rejected_records_detail) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 198.00 404.50 Td (Live View \(0-6+\)) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 274.00 404.50 Td (JSONB payload extraction for Power BI Page 6 human review) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 373.50 Td (6. Role of LLMs in Data Engineering \(Member 4 Evaluation\)) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 355.50 Td (Use Cases: \(1\) Drafting multi-CTE PostgreSQL window functions \(LAG, rolling frames, Pareto) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 342.00 Td (share\); \(2\) Translating DQ rules consistently between KNIME and PostgreSQL CHECKs; \(3\) Debugging) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 328.50 Td (WSL2-to-Windows networking and Airflow env setup; \(4\) Accelerating Data Dictionary v2 and) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 315.00 Td (architecture documentation.) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 295.50 Td (Limitations & Mitigations: Hallucinated identifiers \(e.g., bi_reader vs. actual bi_analyst,) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 282.00 Td (phantom dim_customer, raw_payload vs. payload\) require grounding prompts in real DDL and running) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 268.50 Td (ON_ERROR_STOP=1. Subtle transaction bugs require explicit rollback proofs. Credentials \(.env\)) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 255.00 Td (and raw data must never be pasted into public LLMs. Human validation and deterministic tests) Tj ET
+BT /F1 9.2 Tf 0.200 0.250 0.330 rg 48.00 241.50 Td (remain mandatory.) Tj ET
+BT /F2 12.5 Tf 0.059 0.161 0.259 rg 48.00 210.00 Td (7. Four-Member Live Demo Sequence \(~12 minutes\)) Tj ET
+0.6 w
+0.059 0.161 0.259 rg
+0.059 0.161 0.259 RG
+48.00 180.00 499.00 18.00 re B
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 53.00 185.00 Td (Step) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 93.00 185.00 Td (Owner) Tj ET
+BT /F2 8.0 Tf 1.000 1.000 1.000 rg 175.00 185.00 Td (Demonstration Focus \(~3 min each\)) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 162.00 499.00 18.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 167.00 Td (1) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 93.00 167.00 Td (Member 1) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 175.00 167.00 Td (KNIME canvas, Flow Variables & Day 2 quarantine split \(PASS/REVIEW/REJECT\)) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 144.00 499.00 18.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 149.00 Td (2) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 93.00 149.00 Td (Member 3) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 175.00 149.00 Td (Trigger Airflow DAG on Day 2 incremental batch & show failure callbacks) Tj ET
+0.4 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+48.00 126.00 499.00 18.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 131.00 Td (3) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 93.00 131.00 Td (Member 2) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 175.00 131.00 Td (Query etl_run_log & dim_change_audit, RLS check & ACID rollback proof) Tj ET
+0.4 w
+0.973 0.980 0.988 rg
+0.796 0.835 0.882 RG
+48.00 108.00 499.00 18.00 re B
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 53.00 113.00 Td (4) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 93.00 113.00 Td (Member 4) Tj ET
+BT /F1 7.8 Tf 0.200 0.250 0.330 rg 175.00 113.00 Td (analytics.* materialized views, index optimization & Power BI Governance page) Tj ET
+0.5 w 0.796 0.835 0.882 RG 48 38 m 547.28 38 l S
+BT /F1 7.8 Tf 0.392 0.455 0.545 rg 48 26 Td (ESI Workshop #02 - Reliable Retail Data Pipeline Report) Tj ET
+BT /F1 7.8 Tf 0.392 0.455 0.545 rg 503.28 26 Td (Page 3 of 3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000128 00000 n 
+0000000198 00000 n 
+0000000273 00000 n 
+0000004458 00000 n 
+0000004600 00000 n 
+0000015778 00000 n 
+0000015920 00000 n 
+0000024909 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+25052
+%%EOF
