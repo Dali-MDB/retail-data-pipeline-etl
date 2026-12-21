@@ -6,6 +6,7 @@ DROP MATERIALIZED VIEW IF EXISTS analytics.mv_product_health_score CASCADE;
 DROP MATERIALIZED VIEW IF EXISTS analytics.mv_store_health_score CASCADE;
 DROP VIEW IF EXISTS analytics.v_data_quality_summary CASCADE;
 DROP VIEW IF EXISTS analytics.v_pipeline_freshness CASCADE;
+DROP VIEW IF EXISTS analytics.v_rejected_records_detail CASCADE;
 
 CREATE MATERIALIZED VIEW analytics.mv_monthly_summary AS
 WITH monthly_base AS (
@@ -365,6 +366,11 @@ SELECT
     coalesce(br.review_rows, 0) AS last_review_rows,
     coalesce(rc.total_sales_inserted, 0) AS total_sales_inserted,
     coalesce(br.rejected_rows, 0) AS last_rejected_rows,
+    round(
+        coalesce(br.rejected_rows, 0)::numeric
+        / NULLIF(coalesce(br.accepted_rows, 0) + coalesce(br.rejected_rows, 0), 0) * 100,
+        2
+    ) AS quarantine_rate_pct,
     coalesce(rc.total_quarantine_inserted, 0) AS total_quarantine_inserted,
     coalesce(qa.quarantined_records_logged, 0) AS quarantined_records_logged,
     coalesce(dq.dq_checks_total, 0) AS dq_checks_total,
@@ -440,6 +446,27 @@ FROM dw_totals dt
 LEFT JOIN latest_run lr ON true
 LEFT JOIN latest_failure lf ON true;
 
+CREATE OR REPLACE VIEW analytics.v_rejected_records_detail AS
+SELECT
+    r.rejection_id,
+    r.batch_name,
+    r.sale_id,
+    r.rejection_reason,
+    (r.payload ->> 'store_key') AS store_key,
+    (r.payload ->> 'product_key') AS product_key,
+    (r.payload ->> 'date_key') AS date_key,
+    (r.payload ->> 'quantity') AS raw_quantity,
+    (r.payload ->> 'discount_pct') AS raw_discount_pct,
+    (r.payload ->> 'unit_price') AS raw_unit_price,
+    (r.payload ->> 'revenue') AS raw_revenue,
+    (r.payload ->> 'business_check') AS business_check,
+    (r.payload ->> 'revenue_check') AS revenue_check,
+    (r.payload ->> 'quality_status') AS quality_status,
+    r.payload AS raw_payload_json,
+    r.quarantined_at
+FROM audit.rejected_records r
+ORDER BY r.quarantined_at DESC, r.rejection_id DESC;
+
 DO $grants$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bi_analyst') THEN
@@ -450,14 +477,16 @@ BEGIN
             analytics.mv_product_health_score,
             analytics.mv_store_health_score,
             analytics.v_data_quality_summary,
-            analytics.v_pipeline_freshness
+            analytics.v_pipeline_freshness,
+            analytics.v_rejected_records_detail
         TO bi_analyst;
     END IF;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'auditor') THEN
         GRANT USAGE ON SCHEMA analytics TO auditor;
         GRANT SELECT ON
             analytics.v_data_quality_summary,
-            analytics.v_pipeline_freshness
+            analytics.v_pipeline_freshness,
+            analytics.v_rejected_records_detail
         TO auditor;
     END IF;
 END;
