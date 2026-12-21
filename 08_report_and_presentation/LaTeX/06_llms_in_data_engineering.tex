@@ -1,0 +1,18 @@
+\section{Role of LLMs in Data Engineering (Member 4 Evaluation)}
+Large Language Models (LLMs) accelerated development across several real tasks in this workshop, while also exposing clear failure modes that mandate rigorous human engineering validation.
+
+\subsection{Concrete Use Cases in Our Project}
+\begin{enumerate}
+  \item \textbf{Advanced SQL Window Functions:} Rapid prototyping of multi-CTE queries for \texttt{mv\_monthly\_summary} (\texttt{LAG()}, rolling 3-month frames) and \texttt{mv\_pareto\_products} (cumulative share \% and ABC tiers), later refined to match exact schema types and unique-index refresh constraints.
+  \item \textbf{Data Quality Rule Drafting:} Translating business rules (discount bounds $[0, 0.30]$, fractional quantity detection, revenue tolerance $\pm 0.02$) into consistent KNIME Rule Engine syntax and matching PostgreSQL \texttt{CHECK} constraints.
+  \item \textbf{Orchestration \& Debugging:} Diagnosing WSL2-to-Windows PostgreSQL networking, Airflow path environment variables, and \texttt{psycopg2} transaction error handling.
+  \item \textbf{Documentation \& Governance Artifacts:} Accelerating structured Data Dictionary compilation, architecture comparison matrices, and demo runbooks.
+\end{enumerate}
+
+\subsection{Limitations, Risks \& Mitigations}
+\begin{itemize}
+  \item \textbf{Hallucinated Schema Identifiers:} LLMs frequently assume generic role or column names (e.g., referencing \texttt{bi\_reader}, \texttt{dim\_customer}, or \texttt{raw\_payload} instead of the actual implemented \texttt{bi\_analyst}, no \texttt{dim\_customer} table, and \texttt{payload}). \emph{Mitigation:} Always ground prompts in actual DDL files and validate with \texttt{psql -v ON\_ERROR\_STOP=1}.
+  \item \textbf{Subtle Transaction \& Concurrency Bugs:} Generated PL/pgSQL snippets can accidentally swallow exceptions or log failures inside a transaction that rolls back. \emph{Mitigation:} Explicit rollback testing (\texttt{07\_transaction\_rollback\_demo.sql}) and out-of-band failure logging.
+  \item \textbf{Data Privacy \& Security:} Raw retail datasets, credentials (\texttt{.env}), and internal hostnames must never be pasted into public LLM services. \emph{Mitigation:} Share only anonymized DDL/schemas and synthetic sample rows.
+  \item \textbf{Mandatory Human Validation:} LLMs serve as productive co-pilots, never autonomous authorities. Every generated SQL view, security policy, and DQ rule must pass deterministic tests, code review, and reconciliation against known ground-truth counts.
+\end{itemize}

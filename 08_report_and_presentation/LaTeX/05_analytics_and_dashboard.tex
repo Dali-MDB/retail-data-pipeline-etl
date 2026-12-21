@@ -1,0 +1,12 @@
+\section{Advanced SQL Analytics \& Enhanced Power BI Dashboard (Member 4)}
+Workshop \#01's static analytical queries were refactored into four refreshable materialized views (each indexed with a \texttt{UNIQUE INDEX} to support \texttt{REFRESH MATERIALIZED VIEW CONCURRENTLY}) and three live governance views in \texttt{04\_database/05\_analytics\_views.sql}:
+\begin{itemize}
+  \item \textbf{\texttt{analytics.mv\_monthly\_summary} (24 rows):} Uses CTEs, \texttt{LAG()} for MoM revenue growth \%, 3-month rolling average (\texttt{ROWS BETWEEN 2 PRECEDING AND CURRENT ROW}), YTD cumulative revenue, and annual \texttt{DENSE\_RANK()}.
+  \item \textbf{\texttt{analytics.mv\_pareto\_products} (400 rows):} Overall and per-category \texttt{DENSE\_RANK()}, cumulative revenue share \%, and ABC Pareto tiers (\texttt{A (Top 80\%)}, \texttt{B (80-95\%)}, \texttt{C (95-100\%)}).
+  \item \textbf{\texttt{analytics.mv\_product\_health\_score} (400 rows):} Composite score combining revenue \texttt{PERCENT\_RANK()} (45\%), margin \texttt{PERCENT\_RANK()} (35\%), and DQ pass rate (20\%) with category health ranking.
+  \item \textbf{\texttt{analytics.mv\_store\_health\_score} (20 rows):} Store health combining revenue (50\%), average ticket (30\%), and DQ pass rate (20\%) with regional and overall ranks.
+  \item \textbf{Governance Views:} \texttt{v\_data\_quality\_summary} (per-batch gate status \& \texttt{quarantine\_rate\_pct}), \texttt{v\_pipeline\_freshness} (live pipeline status banner), and \texttt{v\_rejected\_records\_detail} (extracting fields directly from \texttt{audit.rejected\_records.payload} \texttt{JSONB} for human review in Power BI).
+\end{itemize}
+
+\subsection{Power BI v2 Improvements}
+Power BI connects exclusively to \texttt{analytics.*} using the read-only \texttt{bi\_analyst} role. Complex DAX workarounds are replaced by version-controlled SQL window functions, and a new \textbf{Page 6 — Pipeline Health \& Data Quality} exposes last successful run timestamp, total DW sales (43,920), quarantine rate \%, and rejected records by \texttt{rejection\_reason}.
