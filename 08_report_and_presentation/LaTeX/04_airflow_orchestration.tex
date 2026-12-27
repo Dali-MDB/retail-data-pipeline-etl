@@ -1,7 +1,7 @@
 \section{Apache Airflow Orchestration \& Incremental Loading (Member 3)}
-The DAG \texttt{retail\_etl\_pipeline} runs natively in WSL2 (\texttt{Ubuntu-24.04}) and chains six sequential tasks:
-\texttt{check\_raw\_files} $\rightarrow$ \texttt{run\_knime\_prep} $\rightarrow$ \texttt{load\_staging} $\rightarrow$ \texttt{run\_dq\_checks} $\rightarrow$ \texttt{load\_dw\_incremental} $\rightarrow$ \texttt{refresh\_analytics\_views}.
-Secrets are loaded strictly from \texttt{.env} (no hardcoded passwords), with retries and failure callbacks configured.
+The DAG \texttt{retail\_etl\_pipeline} (\texttt{05\_airflow/dags/retail\_etl\_dag.py}) runs natively in WSL2 (\texttt{Ubuntu-24.04}) and chains five sequential tasks:
+\texttt{run\_knime} $\rightarrow$ \texttt{load\_staging} $\rightarrow$ \texttt{run\_dq\_checks} $\rightarrow$ \texttt{load\_dw} $\rightarrow$ \texttt{audit\_summary}.
+Database and KNIME credentials are loaded strictly from \texttt{.env} (no hardcoded passwords), with structured per-task logs and fail-fast quality gates. After batch ingestion, the serving-layer materialized views (\texttt{analytics.mv\_*}) are created/refreshed post-load via \texttt{04\_database/05\_analytics\_views.sql} (or \texttt{REFRESH MATERIALIZED VIEW CONCURRENTLY}).
 
 \subsection{Full vs. Incremental Loading}
 \begin{table}[H]
