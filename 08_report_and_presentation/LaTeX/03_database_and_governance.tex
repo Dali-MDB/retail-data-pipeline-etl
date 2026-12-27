@@ -1,0 +1,25 @@
+\section{PostgreSQL Warehouse, Governance \& ACID (Member 2)}
+The database (\texttt{retail\_dw}) enforces defense-in-depth data integrity:
+\begin{itemize}
+  \item \textbf{Type \& Table Integrity:} Custom domain \texttt{dw.positive\_amount} rejects non-positive or infinite numeric values; \texttt{CHECK} constraints synchronize \texttt{revenue\_difference}, \texttt{revenue\_check}, and \texttt{quality\_status}.
+  \item \textbf{Hybrid JSONB Storage:} \texttt{audit.rejected\_records.payload} preserves raw malformed row snapshots without schema breakage; \texttt{audit.dim\_change\_audit} stores \texttt{old\_values} and \texttt{new\_values} as \texttt{JSONB} via the \texttt{AFTER UPDATE} trigger \texttt{audit\_product\_update}.
+  \item \textbf{SCD Type 1 Tracking:} Verified on Day 2 for \texttt{product\_key} 1 (\texttt{10.99 $\rightarrow$ 11.49}), 2 (\texttt{34.99 $\rightarrow$ 36.99}), and 3 (\texttt{80.99 $\rightarrow$ 84.99}).
+  \item \textbf{RBAC \& RLS:} Four least-privilege \texttt{NOLOGIN} group roles (\texttt{etl\_service}, \texttt{bi\_analyst}, \texttt{store\_manager}, \texttt{auditor}). Row-Level Security filters \texttt{dw.dim\_store} and \texttt{dw.fact\_sales} for \texttt{store\_manager} using \texttt{audit.can\_read\_store(store\_key)}.
+  \item \textbf{ACID Rollback Proof:} \texttt{04\_database/07\_transaction\_rollback\_demo.sql} proves that a forced foreign-key failure rolls back test fact inserts, product updates, and in-transaction audit writes, leaving the warehouse untouched while recording SQLSTATE \texttt{23503} out-of-band in \texttt{audit.failed\_loads}.
+\end{itemize}
+
+\subsection{Query Optimization Evidence}
+Using \texttt{04\_database/08\_query\_optimization.sql} on the 43,922-row fact table (January 15, 2025):
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llrr}
+\toprule
+\textbf{Predicate} & \textbf{Access Path} & \textbf{Buffers Hit} & \textbf{Time (ms)} \\
+\midrule
+\texttt{date\_key + 0 = 20250115} & Sequential Scan (non-sargable) & 667 & 3.490 \\
+\texttt{date\_key = 20250115} & Index Scan (\texttt{fact\_sales\_date\_idx}) & 4 & 0.368 \\
+\bottomrule
+\end{tabular}
+\caption{Impact of sargable predicates on PostgreSQL index utilization.}
+\end{table}

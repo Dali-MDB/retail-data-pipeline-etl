@@ -1,0 +1,24 @@
+\section{Apache Airflow Orchestration \& Incremental Loading (Member 3)}
+The DAG \texttt{retail\_etl\_pipeline} runs natively in WSL2 (\texttt{Ubuntu-24.04}) and chains six sequential tasks:
+\texttt{check\_raw\_files} $\rightarrow$ \texttt{run\_knime\_prep} $\rightarrow$ \texttt{load\_staging} $\rightarrow$ \texttt{run\_dq\_checks} $\rightarrow$ \texttt{load\_dw\_incremental} $\rightarrow$ \texttt{refresh\_analytics\_views}.
+Secrets are loaded strictly from \texttt{.env} (no hardcoded passwords), with retries and failure callbacks configured.
+
+\subsection{Full vs. Incremental Loading}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Aspect} & \textbf{Full Load (\texttt{day1}, initial)} & \textbf{Incremental Load (\texttt{day2}+)} \\
+\midrule
+Scope & Entire baseline snapshot (43,900 sales) & Only new/changed delta rows (+20 sales, 3 updates) \\
+Cost & Higher I/O and load duration & Low latency and minimal write amplification \\
+Idempotency & Safe initial truncate/load assertions & Input fingerprinting + PK/upsert prevents duplicates \\
+Auditability & Baseline run entry in \texttt{etl\_run\_log} & Tracks exact deltas \& SCD Type 1 price history \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of Full vs. Incremental batch loading strategies.}
+\end{table}
+
+\subsection{Manual Scripts vs. Airflow Orchestration}
+Running scripts manually risks skipped steps, silent failures, and inconsistent batch parameters. Apache Airflow enforces task ordering, records structured logs per run, supports automatic retries, surfaces failures clearly in the UI, and preserves reproducible run history.

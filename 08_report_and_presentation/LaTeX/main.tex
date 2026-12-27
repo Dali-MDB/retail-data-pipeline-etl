@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{float}
+
+\definecolor{navy}{HTML}{0F2942}
+\definecolor{blueaccent}{HTML}{1D4E89}
+\definecolor{tealaccent}{HTML}{0E7C7B}
+\definecolor{codebg}{HTML}{F1F5F9}
+
+\hypersetup{colorlinks=true, linkcolor=blueaccent, urlcolor=tealaccent}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  keywordstyle=\color{blueaccent}\bfseries,
+  commentstyle=\color{gray},
+  showstringspaces=false
+}
+
+\title{\textbf{\color{navy}Reliable Retail Data Pipeline}\\[6pt]
+\large ESI Applied Data Analytics \& Data Engineering — Workshop \#02}
+\author{Team Members 1, 2, 3 \& 4\\
+\small KNIME Prep $\cdot$ PostgreSQL 4-Schema DW $\cdot$ Apache Airflow $\cdot$ Analytics \& Power BI}
+\date{Academic Year 2025--2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Executive Summary}
+Building on Workshop \#01 (\emph{Retail Sales \& Product Profitability Analytics}), this project transforms static CSV files and ad-hoc SQL scripts into an automated, governed, and ACID-compliant end-to-end data pipeline. Raw daily CSV batches pass through a parameterized KNIME data-preparation and quarantine workflow, are orchestrated by Apache Airflow running natively in WSL2, land in a 4-schema PostgreSQL warehouse (\texttt{staging}, \texttt{dw}, \texttt{analytics}, \texttt{audit}) with \texttt{JSONB} hybrid audit storage, RBAC/RLS security, and SCD Type 1 triggers, and finally serve an upgraded Power BI dashboard featuring window-function analytics and a live Data Governance \& Freshness page.
+
+\input{01_architecture}
+\input{02_knime_and_dq}
+\input{03_database_and_governance}
+\input{04_airflow_orchestration}
+\input{05_analytics_and_dashboard}
+\input{06_llms_in_data_engineering}
+
+\section{Conclusion}
+Across verified \texttt{day1} (initial: 43,900 sales) and \texttt{day2} (incremental: +20 valid sales, 3 SCD Type 1 price updates, and 6 quarantined malformed rows in the corrupted test run) batches, the pipeline achieved zero duplicate keys, zero orphan foreign keys, 8/8 passing DQ checks per batch, proven ACID rollback on failure, and sub-millisecond indexed OLAP access (\texttt{0.368 ms} vs. \texttt{3.490 ms} sequential scan).
+
+\end{document}

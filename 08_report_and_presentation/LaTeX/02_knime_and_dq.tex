@@ -1,0 +1,27 @@
+\section{Data Preparation, Quality Gates \& Quarantine (Member 1)}
+The KNIME workflow (\texttt{03\_knime/retail\_data\_prep.knwf}) uses Flow Variables (\texttt{String Configuration $\rightarrow$ String to Path}) so Apache Airflow can invoke the same workflow in batch mode across \texttt{day1}, \texttt{day2}, and future batches.
+
+\subsection{Three-Tier Quality Classification}
+\begin{itemize}
+  \item \textbf{PASS:} Clean records passing all business and revenue checks (\texttt{43,647} Day 1; \texttt{20} Day 2 valid).
+  \item \textbf{REVIEW:} Records with \texttt{abs(revenue - calculated\_revenue) > 0.02} preserved for analyst investigation (\texttt{253} Day 1; \texttt{2} Day 2 corrupted test).
+  \item \textbf{REJECT:} Business-rule violations (zero/negative/fractional quantity, discount outside $[0, 0.30]$, non-positive revenue) routed to \texttt{02\_data/quarantine/rejected\_records.csv} and loaded into \texttt{audit.rejected\_records} as \texttt{JSONB}.
+\end{itemize}
+
+\subsection{Visual ETL (KNIME) vs. SQL / PL/pgSQL Transformations}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Dimension} & \textbf{Visual ETL (KNIME)} & \textbf{SQL / PL/pgSQL (PostgreSQL)} \\
+\midrule
+Readability & Intuitive flow-canvas ideal for onboarding & Concise declarative logic in version control \\
+Data Profiling & Built-in interactive statistics \& splitters & Requires ad-hoc aggregation queries \\
+Performance & JVM/row-oriented overhead on large joins & Set-based execution, indexes \& query planner \\
+Transactionality & File-based outputs; no native ACID & Native \texttt{BEGIN/COMMIT/ROLLBACK} guarantees \\
+Version Control & XML/\texttt{.knwf} archive hard to diff & Line-by-line Git diffs and PR reviews \\
+\bottomrule
+\end{tabularx}
+\caption{Trade-offs between visual preparation (KNIME) and server-side SQL/PL/pgSQL.}
+\end{table}
