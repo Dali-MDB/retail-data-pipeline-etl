@@ -1,0 +1,35 @@
+\section{Loading and Orchestration}
+\subsection{Full and incremental loading}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+ & \textbf{Full load, \texttt{day1}} & \textbf{Incremental, next batches} \\
+\midrule
+Input & All dates, products, stores and sales & New and changed rows only \\
+Condition & Empty warehouse & Known or new keys \\
+Writes for \texttt{day2} & -- & 20 sales and 3 products, not 43,920 rows \\
+Repeated & Recognised, 0 rows added & Recognised, 0 rows added \\
+Risk & Loses the history if used every day & Late or modified files \\
+\bottomrule
+\end{tabularx}
+\caption{Two kinds of loading.}
+\end{table}
+
+The load inserts new rows and updates changed ones (\texttt{INSERT \ldots{} ON CONFLICT DO UPDATE}). A fingerprint of the content identifies the batch, whatever the order of its rows. The same name with another content is refused, and so is the same content with another name.
+
+A sale with a known number is a \textbf{correction} if customer, store, product and date are the same: it is updated and its old values are kept. Otherwise the number was \textbf{reused} and the row goes to quarantine. A second line with the same number in one batch is a \textbf{duplicate}.
+
+For each batch, two equalities are enforced by the database: delivered = accepted + rejected, and accepted = inserted + updated + unchanged. There is no change data capture and no watermark.
+
+\subsection{Airflow}
+\texttt{run\_knime} $\rightarrow$ \texttt{load\_staging} $\rightarrow$ \texttt{run\_dq\_checks} $\rightarrow$ \texttt{load\_dw} $\rightarrow$ \texttt{refresh\_dashboard} $\rightarrow$ \texttt{audit\_summary}
+
+\begin{itemize}
+  \item \textbf{Start:} by hand, for one batch. Nothing watches the folder.
+  \item \textbf{Failures:} two retries, one minute apart; 15 minutes at most per step; the next steps do not run.
+  \item \textbf{Trace:} each failed attempt goes to \texttt{audit.failed\_loads} with its batch, run, task, kind of error and SQLSTATE.
+  \item \textbf{Recovery:} start the batch again. What was loaded is recognised.
+\end{itemize}
+
+Running six scripts by hand works, and we keep a script for it. But a person can forget a step, load after a failed check or lose the history. Airflow removes these three risks, at the price of an installation in Linux.

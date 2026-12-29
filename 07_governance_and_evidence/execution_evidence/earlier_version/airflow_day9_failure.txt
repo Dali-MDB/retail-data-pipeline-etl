@@ -1,0 +1,52 @@
+DAG retail_etl_pipeline, run t7_missing
+
+--- run_knime, attempt=1 ---
+2026-12-28T13:00:26 INFO    Tmp dir root location: /tmp
+2026-12-28T13:00:26 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_knime.py --batch day9']
+2026-12-28T13:00:26 INFO    Output:
+2026-12-28T13:00:27 INFO    Traceback (most recent call last):
+2026-12-28T13:00:27 INFO      File "/work/05_airflow/scripts/run_knime.py", line 179, in <module>
+2026-12-28T13:00:27 INFO        main()
+2026-12-28T13:00:27 INFO      File "/work/05_airflow/scripts/run_knime.py", line 113, in main
+2026-12-28T13:00:27 INFO        fact_sales_csv = resolve_input_csv(raw_dir, raw_dir, (f"fact_sales_{args.batch}.csv", "fact_sales.csv"))
+2026-12-28T13:00:27 INFO                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-28T13:00:27 INFO      File "/work/05_airflow/scripts/run_knime.py", line 26, in resolve_input_csv
+2026-12-28T13:00:27 INFO        raise FileNotFoundError(
+2026-12-28T13:00:27 INFO    FileNotFoundError: None of ('fact_sales_day9.csv', 'fact_sales.csv') found in /work/02_data/raw/day9
+2026-12-28T13:00:27 INFO    Command exited with return code 1
+2026-12-28T13:00:27 ERROR   Task failed with exception
+    AirflowException: Bash command failed. The command returned a non-zero exit code 1.
+
+--- run_knime, attempt=2 ---
+2026-12-28T13:01:28 INFO    Tmp dir root location: /tmp
+2026-12-28T13:01:28 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_knime.py --batch day9']
+2026-12-28T13:01:28 INFO    Output:
+2026-12-28T13:01:28 INFO    Traceback (most recent call last):
+2026-12-28T13:01:28 INFO      File "/work/05_airflow/scripts/run_knime.py", line 179, in <module>
+2026-12-28T13:01:29 INFO        main()
+2026-12-28T13:01:29 INFO      File "/work/05_airflow/scripts/run_knime.py", line 113, in main
+2026-12-28T13:01:29 INFO        fact_sales_csv = resolve_input_csv(raw_dir, raw_dir, (f"fact_sales_{args.batch}.csv", "fact_sales.csv"))
+2026-12-28T13:01:29 INFO                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-28T13:01:29 INFO      File "/work/05_airflow/scripts/run_knime.py", line 26, in resolve_input_csv
+2026-12-28T13:01:29 INFO        raise FileNotFoundError(
+2026-12-28T13:01:29 INFO    FileNotFoundError: None of ('fact_sales_day9.csv', 'fact_sales.csv') found in /work/02_data/raw/day9
+2026-12-28T13:01:29 INFO    Command exited with return code 1
+2026-12-28T13:01:29 ERROR   Task failed with exception
+    AirflowException: Bash command failed. The command returned a non-zero exit code 1.
+
+--- run_knime, attempt=3 ---
+2026-12-28T13:02:30 INFO    Tmp dir root location: /tmp
+2026-12-28T13:02:30 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_knime.py --batch day9']
+2026-12-28T13:02:30 INFO    Output:
+2026-12-28T13:02:31 INFO    Traceback (most recent call last):
+2026-12-28T13:02:31 INFO      File "/work/05_airflow/scripts/run_knime.py", line 179, in <module>
+2026-12-28T13:02:31 INFO        main()
+2026-12-28T13:02:31 INFO      File "/work/05_airflow/scripts/run_knime.py", line 113, in main
+2026-12-28T13:02:31 INFO        fact_sales_csv = resolve_input_csv(raw_dir, raw_dir, (f"fact_sales_{args.batch}.csv", "fact_sales.csv"))
+2026-12-28T13:02:31 INFO                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-28T13:02:31 INFO      File "/work/05_airflow/scripts/run_knime.py", line 26, in resolve_input_csv
+2026-12-28T13:02:31 INFO        raise FileNotFoundError(
+2026-12-28T13:02:31 INFO    FileNotFoundError: None of ('fact_sales_day9.csv', 'fact_sales.csv') found in /work/02_data/raw/day9
+2026-12-28T13:02:31 INFO    Command exited with return code 1
+2026-12-28T13:02:31 ERROR   Task failed with exception
+    AirflowException: Bash command failed. The command returned a non-zero exit code 1.

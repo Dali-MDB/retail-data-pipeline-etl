@@ -1,0 +1,3 @@
+"row ID","sale_id","customer_key","store_key","product_key","date_key","time_of_day","category","discount_pct","revenue","unit_price","quantity","time_of_day_parsed","business_check","calculated_revenue","revenue_difference","revenue_check","quality_status"
+"Row0",43901,601,1,1,20251225,"09:15:00","Grocery",0,11.49,11.49,1,"09:15","OK",11.49,0,"OK","PASS"
+"Row1",43930,2001,2,2,20251225,"10:30:00","Apparel",0,36.99,36.99,1,"10:30","OK",36.99,0,"OK","PASS"

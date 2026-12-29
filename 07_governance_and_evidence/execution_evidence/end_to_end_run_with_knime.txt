@@ -1,0 +1,310 @@
+Output of 05_airflow/scripts/run_without_airflow.py for the four batches, 28 December 2026.
+Genuine KNIME 5.12.1 with NodePit Batch 1.1.0, PostgreSQL 17.11, new database. Java environment lines removed.
+
+######## batch day1
+
+=== run_knime ===
+Set the 12 path variables of the workflow.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 main Node	 Node created an empty data table.
+WARN 	 main Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 KNIME-Worker-12-String to Path (Variable) 3:181 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-13-String to Path (Variable) 3:184 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-2-String to Path (Variable) 3:183 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-4-String to Path (Variable) 3:187 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-44-Bar Chart 3:125 Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 KNIME-Worker-33-Row Filter 3:168 Node	 Node created an empty data table.
+WARN 	 KNIME-Worker-9-Statistics 3:4 Node	 Maximum number of unique possible values (1000) exceeds for column(s): "sale_id","time_of_day","customer_key"
+
+KNIME exit code: 0
+Published: dim_date_processed.csv=731, dim_product_processed.csv=400, dim_store_processed.csv=20, fact_sales_processed.csv=43900, validated_records.csv=43900, fact_sales_pass.csv=43750, fact_sales_review.csv=150, rejected_records.csv=0
+
+=== load_staging ===
+Loaded dim_date_processed.csv -> staging.stg_dim_date
+Loaded dim_product_processed.csv -> staging.stg_dim_product
+Loaded dim_store_processed.csv -> staging.stg_dim_store
+Loaded validated_records.csv -> staging.stg_fact_sales
+Loaded rejected_records.csv -> staging.stg_fact_sales
+  staging.stg_dim_date: 731
+  staging.stg_dim_product: 400
+  staging.stg_dim_store: 20
+  staging.stg_fact_sales: 43900
+  staging.stg_raw_sales: 43900
+Batch 'day1' staged by run manual__2026-12-28T19:23:00+00:00
+
+=== run_dq_checks ===
+Profile of staging.stg_fact_sales (missing / distinct): sale_id 0/43900, customer_key 0/2000, product_key 0/400, discount_pct 0/5, revenue 0/9965, unit_price 0/8743, quantity 0/5
+  [PASS] non_empty_staging_sales: failed_rows=0
+  [PASS] null_keys_fact_sales: failed_rows=0
+  [PASS] non_positive_amounts_or_qty: failed_rows=0
+  [PASS] duplicate_sale_id_in_batch: failed_rows=0
+  [PASS] ri_date_key: failed_rows=0
+  [PASS] ri_product_key: failed_rows=0
+  [PASS] ri_store_key: failed_rows=0
+  [PASS] valid_time_and_category: failed_rows=0
+  [PASS] valid_quality_status: failed_rows=0
+All 9 DQ checks passed for batch 'day1'.
+
+=== load_dw ===
+Loaded batch 'day1': load_mode=initial, staged_rows=43900, accepted_rows=43900, review_rows=150, reclassified_rows=0, rejected_rows=0, sales_inserted=43900, sales_updated=0, sales_unchanged=0, product_rows_applied=400, quarantine_inserted=0
+
+=== refresh_dashboard ===
+NOTICE:  Refreshed analytics.mv_monthly_summary: 43900 sales
+NOTICE:  Refreshed analytics.mv_pareto_products: 43900 sales
+NOTICE:  Refreshed analytics.mv_product_health_score: 43900 sales
+NOTICE:  Refreshed analytics.mv_store_health_score: 43900 sales
+
+=== audit_summary ===
+
+Latest run of the batch
+  run_id=1, load_mode=initial, sales_inserted=43900, sales_updated=0, sales_unchanged=0, product_rows_applied=400, quarantine_inserted=0, loaded_at=2026-12-28 20:23:39
+
+Reconciliation of its first load
+  batch_name=day1, runs=1, staged_rows=43900, accepted_rows=43900, rejected_rows=0, new_sales=43900, corrected_sales=0, unchanged_sales=0, quarantine_rows=0, balanced=True
+
+Quality rules (latest result of each rule, then all executions)
+  rules=9, passed=9, results_since_first_run=9
+
+Pipeline state
+  pipeline_status=HEALTHY, publication_status=REFRESHED, open_failures=0, total_dw_sales=43900, published_sales=43900, published_batch_name=day1
+######## batch day2
+
+=== run_knime ===
+Set the 12 path variables of the workflow.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 main Node	 Node created an empty data table.
+WARN 	 main Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 KNIME-Worker-3-String to Path (Variable) 3:187 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-0-String to Path (Variable) 3:181 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-1-String to Path (Variable) 3:183 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-4-String to Path (Variable) 3:184 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-2-Bar Chart 3:72 Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 KNIME-Worker-39-Bar Chart 3:125 Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 KNIME-Worker-54-Row Filter 3:14 Node	 Node created an empty data table.
+WARN 	 KNIME-Worker-13-Row Filter 3:168 Node	 Node created an empty data table.
+
+KNIME exit code: 0
+Not published: dim_date_processed.csv (no such file in batch 'day2')
+Not published: dim_store_processed.csv (no such file in batch 'day2')
+Published: dim_product_processed.csv=3, fact_sales_processed.csv=20, validated_records.csv=20, fact_sales_pass.csv=20, fact_sales_review.csv=0, rejected_records.csv=0
+
+=== load_staging ===
+Skipped dim_date_processed.csv: not supplied with this batch
+Loaded dim_product_processed.csv -> staging.stg_dim_product
+Skipped dim_store_processed.csv: not supplied with this batch
+Loaded validated_records.csv -> staging.stg_fact_sales
+Loaded rejected_records.csv -> staging.stg_fact_sales
+  staging.stg_dim_date: 0
+  staging.stg_dim_product: 3
+  staging.stg_dim_store: 0
+  staging.stg_fact_sales: 20
+  staging.stg_raw_sales: 20
+Batch 'day2' staged by run manual__2026-12-28T19:23:40+00:00
+
+=== run_dq_checks ===
+Profile of staging.stg_fact_sales (missing / distinct): sale_id 0/20, customer_key 0/20, product_key 0/5, discount_pct 0/4, revenue 0/20, unit_price 0/5, quantity 0/3
+  [PASS] non_empty_staging_sales: failed_rows=0
+  [PASS] null_keys_fact_sales: failed_rows=0
+  [PASS] non_positive_amounts_or_qty: failed_rows=0
+  [PASS] duplicate_sale_id_in_batch: failed_rows=0
+  [PASS] ri_date_key: failed_rows=0
+  [PASS] ri_product_key: failed_rows=0
+  [PASS] ri_store_key: failed_rows=0
+  [PASS] valid_time_and_category: failed_rows=0
+  [PASS] valid_quality_status: failed_rows=0
+All 9 DQ checks passed for batch 'day2'.
+
+=== load_dw ===
+Loaded batch 'day2': load_mode=incremental, staged_rows=20, accepted_rows=20, review_rows=0, reclassified_rows=0, rejected_rows=0, sales_inserted=20, sales_updated=0, sales_unchanged=0, product_rows_applied=3, quarantine_inserted=0
+
+=== refresh_dashboard ===
+NOTICE:  Refreshed analytics.mv_monthly_summary: 43920 sales
+NOTICE:  Refreshed analytics.mv_pareto_products: 43920 sales
+NOTICE:  Refreshed analytics.mv_product_health_score: 43920 sales
+NOTICE:  Refreshed analytics.mv_store_health_score: 43920 sales
+
+=== audit_summary ===
+
+Latest run of the batch
+  run_id=2, load_mode=incremental, sales_inserted=20, sales_updated=0, sales_unchanged=0, product_rows_applied=3, quarantine_inserted=0, loaded_at=2026-12-28 20:24:03
+
+Reconciliation of its first load
+  batch_name=day2, runs=1, staged_rows=20, accepted_rows=20, rejected_rows=0, new_sales=20, corrected_sales=0, unchanged_sales=0, quarantine_rows=0, balanced=True
+
+Quality rules (latest result of each rule, then all executions)
+  rules=9, passed=9, results_since_first_run=9
+
+Pipeline state
+  pipeline_status=HEALTHY, publication_status=REFRESHED, open_failures=0, total_dw_sales=43920, published_sales=43920, published_batch_name=day2
+######## batch day2_corrupted
+
+=== run_knime ===
+Set the 12 path variables of the workflow.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 main Node	 Node created an empty data table.
+WARN 	 main Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 KNIME-Worker-0-String to Path (Variable) 3:187 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-8-String to Path (Variable) 3:181 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-4-String to Path (Variable) 3:184 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-12-String to Path (Variable) 3:183 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-18-Bar Chart 3:125 Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 KNIME-Worker-27-Row Filter 3:168 Node	 Node created an empty data table.
+
+KNIME exit code: 0
+Not published: dim_date_processed.csv (no such file in batch 'day2_corrupted')
+Not published: dim_product_processed.csv (no such file in batch 'day2_corrupted')
+Not published: dim_store_processed.csv (no such file in batch 'day2_corrupted')
+Published: fact_sales_processed.csv=8, validated_records.csv=2, fact_sales_pass.csv=0, fact_sales_review.csv=2, rejected_records.csv=6
+
+=== load_staging ===
+Skipped dim_date_processed.csv: not supplied with this batch
+Skipped dim_product_processed.csv: not supplied with this batch
+Skipped dim_store_processed.csv: not supplied with this batch
+Loaded validated_records.csv -> staging.stg_fact_sales
+Loaded rejected_records.csv -> staging.stg_fact_sales
+  staging.stg_dim_date: 0
+  staging.stg_dim_product: 0
+  staging.stg_dim_store: 0
+  staging.stg_fact_sales: 8
+  staging.stg_raw_sales: 8
+Batch 'day2_corrupted' staged by run manual__2026-12-28T19:24:04+00:00
+
+=== run_dq_checks ===
+Profile of staging.stg_fact_sales (missing / distinct): sale_id 0/8, customer_key 0/8, product_key 0/5, discount_pct 0/5, revenue 0/7, unit_price 0/6, quantity 0/5
+  [QUARANTINE] INVALID_DISCOUNT: 2 row(s)
+  [QUARANTINE] INVALID_QUANTITY: 3 row(s)
+  [QUARANTINE] INVALID_REVENUE: 1 row(s)
+  [PASS] non_empty_staging_sales: failed_rows=0
+  [PASS] null_keys_fact_sales: failed_rows=0
+  [PASS] non_positive_amounts_or_qty: failed_rows=0
+  [PASS] duplicate_sale_id_in_batch: failed_rows=0
+  [PASS] ri_date_key: failed_rows=0
+  [PASS] ri_product_key: failed_rows=0
+  [PASS] ri_store_key: failed_rows=0
+  [PASS] valid_time_and_category: failed_rows=0
+  [PASS] valid_quality_status: failed_rows=0
+All 9 DQ checks passed for batch 'day2_corrupted'.
+
+=== load_dw ===
+Loaded batch 'day2_corrupted': load_mode=incremental, staged_rows=8, accepted_rows=2, review_rows=2, reclassified_rows=0, rejected_rows=6, sales_inserted=2, sales_updated=0, sales_unchanged=0, product_rows_applied=0, quarantine_inserted=6
+
+=== refresh_dashboard ===
+NOTICE:  Refreshed analytics.mv_monthly_summary: 43922 sales
+NOTICE:  Refreshed analytics.mv_pareto_products: 43922 sales
+NOTICE:  Refreshed analytics.mv_product_health_score: 43922 sales
+NOTICE:  Refreshed analytics.mv_store_health_score: 43922 sales
+
+=== audit_summary ===
+
+Latest run of the batch
+  run_id=3, load_mode=incremental, sales_inserted=2, sales_updated=0, sales_unchanged=0, product_rows_applied=0, quarantine_inserted=6, loaded_at=2026-12-28 20:24:27
+
+Reconciliation of its first load
+  batch_name=day2_corrupted, runs=1, staged_rows=8, accepted_rows=2, rejected_rows=6, new_sales=2, corrected_sales=0, unchanged_sales=0, quarantine_rows=6, balanced=True
+
+Quality rules (latest result of each rule, then all executions)
+  rules=9, passed=9, results_since_first_run=9
+
+Pipeline state
+  pipeline_status=HEALTHY, publication_status=REFRESHED, open_failures=0, total_dw_sales=43922, published_sales=43922, published_batch_name=day2_corrupted
+######## batch day3
+
+=== run_knime ===
+Set the 12 path variables of the workflow.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 main Node	 Node created an empty data table.
+WARN 	 main Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+WARN 	 KNIME-Worker-11-String to Path (Variable) 3:183 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-6-String to Path (Variable) 3:187 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-10-String to Path (Variable) 3:181 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-9-String to Path (Variable) 3:184 Node	 The node configuration changed and the table spec will be recalculated during execution.
+WARN 	 KNIME-Worker-3-Bar Chart 3:125 Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+WARN 	 KNIME-Worker-9-Row Filter 3:14 Node	 Node created an empty data table.
+WARN 	 KNIME-Worker-42-Row Filter 3:168 Node	 Node created an empty data table.
+
+KNIME exit code: 0
+Not published: dim_date_processed.csv (no such file in batch 'day3')
+Not published: dim_product_processed.csv (no such file in batch 'day3')
+Not published: dim_store_processed.csv (no such file in batch 'day3')
+Published: fact_sales_processed.csv=4, validated_records.csv=2, fact_sales_pass.csv=2, fact_sales_review.csv=0, rejected_records.csv=2
+
+=== load_staging ===
+Skipped dim_date_processed.csv: not supplied with this batch
+Skipped dim_product_processed.csv: not supplied with this batch
+Skipped dim_store_processed.csv: not supplied with this batch
+Loaded validated_records.csv -> staging.stg_fact_sales
+Loaded rejected_records.csv -> staging.stg_fact_sales
+  staging.stg_dim_date: 0
+  staging.stg_dim_product: 0
+  staging.stg_dim_store: 0
+  staging.stg_fact_sales: 4
+  staging.stg_raw_sales: 4
+Batch 'day3' staged by run manual__2026-12-28T19:24:28+00:00
+
+=== run_dq_checks ===
+Profile of staging.stg_fact_sales (missing / distinct): sale_id 0/4, customer_key 0/4, product_key 1/3, discount_pct 0/1, revenue 0/4, unit_price 0/4, quantity 0/2
+  [QUARANTINE] INVALID_QUANTITY: 1 row(s)
+  [QUARANTINE] MISSING_OR_INVALID_KEY: 1 row(s)
+  [QUARANTINE] SALE_ID_REUSED: 1 row(s)
+  [PASS] non_empty_staging_sales: failed_rows=0
+  [PASS] null_keys_fact_sales: failed_rows=0
+  [PASS] non_positive_amounts_or_qty: failed_rows=0
+  [PASS] duplicate_sale_id_in_batch: failed_rows=0
+  [PASS] ri_date_key: failed_rows=0
+  [PASS] ri_product_key: failed_rows=0
+  [PASS] ri_store_key: failed_rows=0
+  [PASS] valid_time_and_category: failed_rows=0
+  [PASS] valid_quality_status: failed_rows=0
+All 9 DQ checks passed for batch 'day3'.
+
+=== load_dw ===
+Loaded batch 'day3': load_mode=incremental, staged_rows=4, accepted_rows=1, review_rows=0, reclassified_rows=0, rejected_rows=3, sales_inserted=1, sales_updated=0, sales_unchanged=0, product_rows_applied=0, quarantine_inserted=3
+
+=== refresh_dashboard ===
+NOTICE:  Refreshed analytics.mv_monthly_summary: 43923 sales
+NOTICE:  Refreshed analytics.mv_pareto_products: 43923 sales
+NOTICE:  Refreshed analytics.mv_product_health_score: 43923 sales
+NOTICE:  Refreshed analytics.mv_store_health_score: 43923 sales
+
+=== audit_summary ===
+
+Latest run of the batch
+  run_id=4, load_mode=incremental, sales_inserted=1, sales_updated=0, sales_unchanged=0, product_rows_applied=0, quarantine_inserted=3, loaded_at=2026-12-28 20:24:52
+
+Reconciliation of its first load
+  batch_name=day3, runs=1, staged_rows=4, accepted_rows=1, rejected_rows=3, new_sales=1, corrected_sales=0, unchanged_sales=0, quarantine_rows=3, balanced=True
+
+Quality rules (latest result of each rule, then all executions)
+  rules=9, passed=9, results_since_first_run=9
+
+Pipeline state
+  pipeline_status=HEALTHY, publication_status=REFRESHED, open_failures=0, total_dw_sales=43923, published_sales=43923, published_batch_name=day3
+E2E-DONE

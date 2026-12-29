@@ -1,0 +1,90 @@
+\section{PostgreSQL Warehouse}
+\subsection{Schemas}
+\texttt{staging} holds one batch, in text columns, with its owner. \texttt{dw} is the star: three dimensions and the sales, with keys, foreign keys, the domain \texttt{dw.positive\_amount} and exact constraints on the amounts. \texttt{audit} keeps runs, checks, rejected rows, changes, failures and refreshes. \texttt{analytics} serves the dashboard.
+
+\subsection{Advanced SQL and intermediate results}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYr}
+\toprule
+\textbf{Mechanism} & \textbf{Use in the project} & \textbf{Measured} \\
+\midrule
+View & Governance views: always current & 11.2 ms \\
+Materialized view & Dashboard: read often, changes once per batch & 0.02 ms \\
+CTE, inlined & Readable steps; the filter reaches the index & 0.04 ms \\
+CTE, \texttt{MATERIALIZED} & Useful when used twice; harmful here before a filter & 26.2 ms \\
+Temporary table, indexed & Load: the same rows serve several statements & 0.05 ms \\
+Recursive CTE & Missing days of the calendar & -- \\
+\bottomrule
+\end{tabularx}
+\caption{Choosing an intermediate result. The times of the views are for monthly totals, those of the CTEs and of the temporary table for one day. Building the temporary table, its index and its statistics took 69 ms: it is worth it only if it is read many times.}
+\end{table}
+
+\noindent Demo 08 compares two ways to write one condition, on the same 43,923 sales, with seven runs each:
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+\textbf{Condition} & \textbf{Access} & \textbf{Buffers} & \textbf{Planning (ms)} & \textbf{Execution (ms)} \\
+\midrule
+\texttt{date\_key + 0 = 20250115} & Sequential scan & 635 & 0.16 & 3.00 \\
+\texttt{date\_key = 20250115} & Index scan & 10 & 0.14 & 0.16 \\
+\bottomrule
+\end{tabular}
+\caption{Medians. Both queries return the same rows. Times depend on the machine.}
+\end{table}
+\noindent An index is not always used: for \texttt{date\_key >= 20240201}, which keeps 96\,\% of the rows, PostgreSQL reads the whole table.
+
+\subsection{PL/pgSQL}
+\begin{itemize}
+  \item \textbf{Functions:} safe conversions, exact revenue, quality rules, profiling, reconciliation.
+  \item \textbf{Procedures:} \texttt{dw.load\_staged\_batch} and \texttt{analytics.refresh\_dashboard}.
+  \item \textbf{Triggers:} \texttt{AFTER UPDATE} on products and sales keeps the old and new values; \texttt{TRUNCATE} is refused because it would escape them.
+  \item \textbf{Automation:} hybrid. Airflow starts the steps, triggers react to changes.
+\end{itemize}
+Loads use set-based statements. In demo 12, the same change took 349~ms row by row and 36~ms in one statement. That script also shows \texttt{OUT}, \texttt{INOUT}, \texttt{BEFORE} and \texttt{INSTEAD OF} triggers, which the pipeline does not need.
+
+\subsection{Governance and rights}
+Four group roles have the minimum they need. \texttt{etl\_service} writes staging and changes the warehouse only through a procedure. \texttt{bi\_analyst} reads \texttt{dw} and \texttt{analytics}. \texttt{auditor} reads the logs. \texttt{store\_manager} sees only its own stores, by row-level security. The data dictionary is generated from the PostgreSQL catalogue, so it cannot differ from the database.
+
+\section{Transactions, Concurrency and Recovery}
+\subsection{Transactions}
+A run is not one big transaction. Staging, quality checks, load and refresh each have their own. The load is atomic: dimensions, sales, quarantine and log are written together or not at all. Demo 07 causes an error in the middle and shows that nothing changed. Failures are logged in a separate transaction, so the trace survives the rollback.
+
+\subsection{Conflict serializability}
+Two sales of the same product each read the stock, subtract, and write: $r_1(x)\,r_2(x)\,w_2(x)\,c_2\,w_1(x)\,c_1$. The conflicts give $T_1 \rightarrow T_2$ and $T_2 \rightarrow T_1$.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth,thick,tx/.style={circle,draw,minimum size=9mm},lab/.style={font=\small,inner sep=3pt}]
+\node[tx] (a) {$T_1$}; \node[tx] (b) at (6,0) {$T_2$};
+\draw[->] (a) to[bend left=14] node[lab,above] {$r_1(x)$ before $w_2(x)$} (b);
+\draw[->] (b) to[bend left=14] node[lab,below] {$r_2(x)$, $w_2(x)$ before $w_1(x)$} (a);
+\end{tikzpicture}
+\caption{Precedence graph with a cycle: the schedule is not serializable, and one sale is lost.}
+\end{figure}
+
+\subsection{Anomalies observed}
+Demo 11 opens two real sessions.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+\textbf{Anomaly} & \textbf{Seen in PostgreSQL} & \textbf{Prevention shown} \\
+\midrule
+Lost update & \texttt{READ COMMITTED}: 90 units instead of 70 & One \texttt{UPDATE}, \texttt{FOR UPDATE}, or \texttt{REPEATABLE READ} with a retry \\
+Dirty read & Never, even with \texttt{READ UNCOMMITTED} & Nothing to do \\
+Inconsistent summary & Total of 150 instead of 200 & \texttt{REPEATABLE READ} \\
+Non-repeatable read & 100, then 80 & \texttt{REPEATABLE READ} \\
+Phantom read & 43 rows, then 44 & \texttt{REPEATABLE READ} \\
+Write skew & Possible with \texttt{REPEATABLE READ} & \texttt{SERIALIZABLE}: one session gets \texttt{40001} \\
+Deadlock & One session cancelled, \texttt{40P01} & Same lock order everywhere \\
+\bottomrule
+\end{tabularx}
+\caption{Results of the two-session demonstration.}
+\end{table}
+
+\subsection{Protection of the pipeline}
+Four mechanisms have different roles. \texttt{max\_active\_runs=1} avoids two runs of the DAG but protects nothing inside the database. Table locks make two loads run one after the other. A \textbf{run token} proves that the rows being loaded are those that this run staged and validated, even if another run used the same batch name. MVCC lets the dashboard read the last committed state during a load.
+
+\subsection{Recovery}
+After a crash, PostgreSQL replays its write-ahead log from the last checkpoint. Committed batches are there, and an unfinished one stays invisible. The simplified algorithm of the course also has an UNDO phase; PostgreSQL does not need it, because the old row versions still exist. \texttt{backup\_restore.py} saves the database and restores it under a new name. The copy had the same rows, routines, triggers, constraints, policies and privileges. The WAL restores a state; our audit tables explain it.

@@ -1,0 +1,148 @@
+Pager usage is off.
+BEGIN
+A. Subqueries: scalar (overall average) and correlated (average of the same category)
+ product_key |  category   | list_price | overall_avg 
+-------------+-------------+------------+-------------
+         183 | Electronics |    1410.99 |       89.98
+         168 | Electronics |    1163.99 |       89.98
+         164 | Electronics |    1038.99 |       89.98
+          43 | Electronics |    1031.99 |       89.98
+         307 | Electronics |     945.99 |       89.98
+(5 rows)
+
+B. Chained CTEs: each step is filtered, projected and aggregated before the next one
+  category   | sales | revenue  | revenue_pct 
+-------------+-------+----------+-------------
+ Electronics |   109 | 33356.26 |       37.14
+ Home        |   251 | 25572.31 |       28.47
+ Apparel     |   231 | 18226.34 |       20.29
+ Grocery     |  1148 | 12654.41 |       14.09
+(4 rows)
+
+C. Debugging the same chain: count the rows of each step, and prove that the join lost none
+ filtered_sales | sales_after_group | products | products_after_join | products_without_match 
+----------------+-------------------+----------+---------------------+------------------------
+           1739 |              1739 |      253 |                 253 |                      0
+(1 row)
+
+D. CTE inlined (NOT MATERIALIZED): the filter reaches the index
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.022..0.023 rows=1 loops=1)
+   ->  Index Scan using fact_sales_date_idx on fact_sales (actual time=0.008..0.012 rows=43 loops=1)
+         Index Cond: (date_key = 20250115)
+ Planning Time: 0.083 ms
+ Execution Time: 0.041 ms
+(5 rows)
+
+E. CTE MATERIALIZED: the whole table is read and stored before the filter
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Aggregate (actual time=17.914..17.916 rows=1 loops=1)
+   CTE s
+     ->  Seq Scan on fact_sales (actual time=0.007..3.287 rows=43923 loops=1)
+   ->  CTE Scan on s (actual time=4.553..17.897 rows=43 loops=1)
+         Filter: (date_key = 20250115)
+         Rows Removed by Filter: 43880
+ Planning Time: 0.101 ms
+ Execution Time: 26.209 ms
+(8 rows)
+
+F. CTE used twice: PostgreSQL materializes it once, which is the right choice here
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Aggregate (actual time=12.626..12.627 rows=1 loops=1)
+   CTE store_revenue
+     ->  HashAggregate (actual time=12.597..12.602 rows=20 loops=1)
+           Group Key: fact_sales.store_key
+           Batches: 1  Memory Usage: 24kB
+           ->  Seq Scan on fact_sales (actual time=0.013..2.375 rows=43923 loops=1)
+   InitPlan 2
+     ->  Aggregate (actual time=0.018..0.018 rows=1 loops=1)
+           ->  CTE Scan on store_revenue store_revenue_1 (actual time=0.000..0.011 rows=20 loops=1)
+   ->  CTE Scan on store_revenue (actual time=12.621..12.624 rows=8 loops=1)
+         Filter: (revenue > (InitPlan 2).col1)
+         Rows Removed by Filter: 12
+ Planning Time: 0.114 ms
+ Execution Time: 12.657 ms
+(14 rows)
+
+G. View and materialized view: same rows, different work at read time
+CREATE VIEW
+                                      QUERY PLAN                                      
+--------------------------------------------------------------------------------------
+ HashAggregate (actual time=11.181..11.187 rows=12 loops=1)
+   Group Key: d.month
+   Batches: 1  Memory Usage: 24kB
+   ->  Hash Join (actual time=2.343..7.880 rows=23913 loops=1)
+         Hash Cond: (f.date_key = d.date_key)
+         ->  Seq Scan on fact_sales f (actual time=0.006..1.993 rows=43923 loops=1)
+         ->  Hash (actual time=0.099..0.100 rows=365 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 24kB
+               ->  Seq Scan on dim_date d (actual time=0.028..0.067 rows=365 loops=1)
+                     Filter: (year = 2025)
+                     Rows Removed by Filter: 366
+ Planning Time: 0.226 ms
+ Execution Time: 11.217 ms
+(13 rows)
+
+                                QUERY PLAN                                 
+---------------------------------------------------------------------------
+ Seq Scan on mv_monthly_summary (actual time=0.009..0.012 rows=12 loops=1)
+   Filter: (year = 2025)
+   Rows Removed by Filter: 12
+ Planning Time: 1.318 ms
+ Execution Time: 0.020 ms
+(5 rows)
+
+H. Temporary table with an explicit structure, an index and statistics
+CREATE TABLE
+Timing is on.
+INSERT 0 12670
+Time: 38.820 ms
+CREATE INDEX
+Time: 12.886 ms
+ANALYZE
+Time: 16.863 ms
+Timing is off.
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.238..0.238 rows=1 loops=1)
+   ->  Bitmap Heap Scan on daily_store_sales (actual time=0.059..0.170 rows=715 loops=1)
+         Recheck Cond: (store_key = 7)
+         Heap Blocks: exact=81
+         ->  Bitmap Index Scan on daily_store_sales_store_idx (actual time=0.041..0.041 rows=715 loops=1)
+               Index Cond: (store_key = 7)
+ Planning Time: 5.304 ms
+ Execution Time: 0.258 ms
+(8 rows)
+
+                                             QUERY PLAN                                             
+----------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.033..0.033 rows=1 loops=1)
+   ->  Bitmap Heap Scan on daily_store_sales (actual time=0.016..0.028 rows=18 loops=1)
+         Recheck Cond: (date_key = 20250115)
+         Heap Blocks: exact=16
+         ->  Bitmap Index Scan on daily_store_sales_pkey (actual time=0.008..0.008 rows=18 loops=1)
+               Index Cond: (date_key = 20250115)
+ Planning Time: 0.129 ms
+ Execution Time: 0.053 ms
+(8 rows)
+
+I. CREATE TEMP TABLE AS: shorter, but without keys or constraints
+SELECT 10
+ rows_kept | smallest 
+-----------+----------
+        10 | 36748.10
+(1 row)
+
+J. Recursive CTE: days missing from dim_date, and days without a sale, in the loaded period
+ days_checked | days_missing_from_dim_date | days_without_sales 
+--------------+----------------------------+--------------------
+          731 |                          0 |                  0
+(1 row)
+
+K. All the forms above give the same revenue
+psql:04_database/10_intermediate_results_demo.sql:125: NOTICE:  Table, view, temporary table and materialized view agree on 2470845.67
+DO
+ROLLBACK

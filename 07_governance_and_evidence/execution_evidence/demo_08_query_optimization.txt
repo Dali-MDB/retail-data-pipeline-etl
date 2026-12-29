@@ -1,0 +1,84 @@
+Pager usage is off.
+CREATE FUNCTION
+ANALYZE
+ANALYZE
+1. Non-sargable: the column is inside an expression, so the index on date_key cannot be used
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate  (cost=1311.99..1314.24 rows=4 width=48) (actual time=3.055..3.065 rows=4 loops=1)
+   Group Key: p.category
+   Buffers: shared hit=635
+   ->  Sort  (cost=1311.99..1312.54 rows=220 width=14) (actual time=3.034..3.038 rows=43 loops=1)
+         Sort Key: p.category
+         Sort Method: quicksort  Memory: 26kB
+         Buffers: shared hit=635
+         ->  Hash Join  (cost=15.00..1303.43 rows=220 width=14) (actual time=1.518..3.007 rows=43 loops=1)
+               Hash Cond: (f.product_key = p.product_key)
+               Buffers: shared hit=635
+               ->  Seq Scan on fact_sales f  (cost=0.00..1287.85 rows=220 width=10) (actual time=1.409..2.888 rows=43 loops=1)
+                     Filter: ((date_key + 0) = 20250115)
+                     Rows Removed by Filter: 43880
+                     Buffers: shared hit=629
+               ->  Hash  (cost=10.00..10.00 rows=400 width=12) (actual time=0.087..0.088 rows=400 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 26kB
+                     Buffers: shared hit=6
+                     ->  Seq Scan on dim_product p  (cost=0.00..10.00 rows=400 width=12) (actual time=0.011..0.046 rows=400 loops=1)
+                           Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=120
+ Planning Time: 0.546 ms
+ Execution Time: 3.169 ms
+(23 rows)
+
+2. Sargable: the same condition written directly on the indexed column
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ HashAggregate  (cost=24.81..24.86 rows=4 width=48) (actual time=0.130..0.132 rows=4 loops=1)
+   Group Key: p.category
+   Batches: 1  Memory Usage: 24kB
+   Buffers: shared hit=10
+   ->  Hash Join  (cost=15.29..24.40 rows=55 width=14) (actual time=0.096..0.113 rows=43 loops=1)
+         Hash Cond: (f.product_key = p.product_key)
+         Buffers: shared hit=10
+         ->  Index Scan using fact_sales_date_idx on fact_sales f  (cost=0.29..9.25 rows=55 width=10) (actual time=0.009..0.015 rows=43 loops=1)
+               Index Cond: (date_key = 20250115)
+               Buffers: shared hit=4
+         ->  Hash  (cost=10.00..10.00 rows=400 width=12) (actual time=0.082..0.082 rows=400 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 26kB
+               Buffers: shared hit=6
+               ->  Seq Scan on dim_product p  (cost=0.00..10.00 rows=400 width=12) (actual time=0.009..0.045 rows=400 loops=1)
+                     Buffers: shared hit=6
+ Planning:
+   Buffers: shared hit=13
+ Planning Time: 0.195 ms
+ Execution Time: 0.164 ms
+(19 rows)
+
+3. An index is not always useful: this predicate keeps most of the table, so PostgreSQL reads it all
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=1388.47..1388.48 rows=1 width=40) (actual time=8.298..8.299 rows=1 loops=1)
+   Buffers: shared hit=629
+   ->  Seq Scan on fact_sales  (cost=0.00..1178.04 rows=42087 width=6) (actual time=0.105..3.458 rows=42190 loops=1)
+         Filter: (date_key >= 20240201)
+         Rows Removed by Filter: 1733
+         Buffers: shared hit=629
+ Planning:
+   Buffers: shared hit=3
+ Planning Time: 0.061 ms
+ Execution Time: 8.313 ms
+(10 rows)
+
+4. Median of seven runs on the same data
+CREATE TABLE
+INSERT 0 2
+     label      | planning_ms | execution_ms | buffers 
+----------------+-------------+--------------+---------
+ 1 non-sargable |        0.16 |         3.00 |     635
+ 2 sargable     |        0.14 |         0.16 |      10
+(2 rows)
+
+5. A faster query is only an optimisation if it returns the same rows
+psql:04_database/08_query_optimization.sql:81: NOTICE:  Same result verified
+DO
+DROP TABLE

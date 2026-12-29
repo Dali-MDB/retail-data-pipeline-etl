@@ -1,0 +1,27 @@
+BEGIN
+psql:04_database/07_transaction_rollback_demo.sql:77: ERROR:  null value in column "sale_id" of relation "incoming_sales" violates not-null constraint
+DETAIL:  Failing row contains (null, 563, 10, 14, 20240101, 10:30:07, Grocery, 1, 0.2, 3.12, 3.9, 3.12, 0.00, OK, OK, PASS).
+CONTEXT:  SQL statement "INSERT INTO incoming_sales (
+        sale_id, customer_key, store_key, product_key, date_key, time_of_day, category,
+        quantity, discount_pct, revenue, unit_price, calculated_revenue, revenue_difference,
+        business_check, revenue_check, quality_status
+    )
+    SELECT m.sale_id, m.customer_key, m.store_key, m.product_key, m.date_key, m.time_of_day, m.category,
+        m.quantity, m.discount_pct, m.revenue, m.unit_price, c.calculated, d.difference, 'OK',
+        dw.revenue_check(d.difference),
+        CASE dw.revenue_check(d.difference) WHEN 'OK' THEN 'PASS' ELSE 'REVIEW' END
+    FROM (
+        SELECT staging.safe_bigint(sale_id) AS sale_id, staging.safe_integer(customer_key) AS customer_key,
+            staging.safe_integer(store_key) AS store_key, staging.safe_integer(product_key) AS product_key,
+            staging.safe_integer(date_key) AS date_key, staging.safe_time(time_of_day) AS time_of_day,
+            btrim(category) AS category, staging.safe_integer(quantity) AS quantity,
+            staging.safe_numeric(discount_pct) AS discount_pct, staging.safe_numeric(revenue) AS revenue,
+            staging.safe_numeric(unit_price) AS unit_price
+        FROM staging.stg_fact_sales
+        WHERE quality_status IN ('PASS', 'REVIEW')
+    ) m
+    CROSS JOIN LATERAL (SELECT dw.calculate_revenue(m.quantity, m.unit_price, m.discount_pct)) c(calculated)
+    CROSS JOIN LATERAL (SELECT abs(m.revenue - c.calculated)) d(difference)"
+PL/pgSQL function dw.load_staged_batch(text,boolean,text,boolean) line 95 at SQL statement
+SQL statement "CALL dw.load_staged_batch('rollback-demo', false)"
+PL/pgSQL function inline_code_block line 43 at CALL

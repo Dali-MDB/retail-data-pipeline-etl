@@ -1,0 +1,6 @@
+# Install Airflow with its official constraints file. Without it, pip picks a newer FastAPI
+# that Airflow 3.0.6 does not support, and every task fails to start:
+#   pip install -r requirements.txt --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.0.6/constraints-3.12.txt
+apache-airflow==3.0.6
+apache-airflow-providers-standard>=1.0.0
+psycopg2-binary>=2.9.9

@@ -1,0 +1,34 @@
+\section{LLMs in Data Engineering}
+\subsection{Uses in this project}
+\begin{itemize}
+  \item \textbf{SQL generation:} drafts of queries with several CTEs and window functions.
+  \item \textbf{Transformation and quality:} the same business rules written for KNIME, SQL and constraints.
+  \item \textbf{Error analysis:} connections between WSL2 and Windows, Airflow settings, transactions.
+  \item \textbf{Review:} an AI assistant reviewed the project, proposed and wrote corrections, tests and documents.
+\end{itemize}
+
+\subsection{Human validation}
+An assistant can be wrong with confidence. Its statements were checked by an execution, not by another opinion.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{YYl}
+\toprule
+\textbf{Statement of the assistant} & \textbf{Check} & \textbf{Result} \\
+\midrule
+Two overlapping runs can lose a batch & Two batches staged in turn, then loaded & True, corrected \\
+A batch without a product file restores old prices & Price of product 1 read after the batch & True, corrected \\
+The KNIME workflow works, because its simulator passes & Run of the genuine KNIME & \textbf{False}: two defects \\
+\texttt{admin:admin} in the Airflow settings is a password & Airflow documentation & \textbf{False}: a user and role pair \\
+The computed revenue is rounded to two decimals & Total computed again from the raw files: 78 sales to review instead of 152 & \textbf{False}: not rounded \\
+\bottomrule
+\end{tabularx}
+\caption{Findings of an AI assistant and their verification.}
+\end{table}
+
+\subsection{Limits and rules}
+\begin{itemize}
+  \item \textbf{Invented names:} an assistant can use a table or role that does not exist. Give it the real definitions and run the result.
+  \item \textbf{Plausible errors:} a query can run and be wrong. Compare its totals with the source.
+  \item \textbf{Privacy:} no password and no customer data in a public service.
+  \item \textbf{Responsibility:} the team must be able to explain each line it submits.
+\end{itemize}

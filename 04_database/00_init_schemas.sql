@@ -1,0 +1,11 @@
+BEGIN;
+
+CREATE SCHEMA IF NOT EXISTS staging;
+CREATE SCHEMA IF NOT EXISTS dw;
+CREATE SCHEMA IF NOT EXISTS audit;
+CREATE SCHEMA IF NOT EXISTS analytics;
+
+CREATE DOMAIN dw.positive_amount AS numeric
+    CHECK (VALUE > 0 AND VALUE < 'Infinity'::numeric);
+
+COMMIT;

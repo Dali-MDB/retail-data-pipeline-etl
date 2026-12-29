@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1062" width="1800" height="1062" font-family="Segoe UI, Arial, sans-serif"><title>Architecture of the retail data pipeline</title><defs><marker id="a0b6e69" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b6e69"/></marker><marker id="a16202c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16202c"/></marker><marker id="a1d4f91" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d4f91"/></marker><marker id="a5b3fa0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b3fa0"/></marker><marker id="a6b5520" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b5520"/></marker><marker id="aa3262a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3262a"/></marker><marker id="aa85a00" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a85a00"/></marker></defs><rect width="1800" height="1062" fill="#fff"/><text x="40" y="52" font-size="30" font-weight="700" fill="#16202c" text-anchor="start">Reliable retail data pipeline</text>
+<text x="40" y="82" font-size="17" font-weight="400" fill="#55606e" text-anchor="start">Raw CSV → KNIME → PostgreSQL → Power BI, orchestrated by Apache Airflow</text>
+<rect x="270" y="110" width="1250" height="142" rx="10" fill="#f5f2fb" stroke="#5b3fa0" stroke-width="1.5"/>
+<text x="288" y="137" font-size="17" font-weight="700" fill="#5b3fa0" text-anchor="start">Airflow DAG retail_etl_pipeline</text>
+<text x="1502" y="137" font-size="14.5" font-weight="400" fill="#55606e" text-anchor="end">started by hand for one batch · one run at a time · 2 retries · 15 min limit per step</text>
+<rect x="288" y="158" width="186" height="74" rx="8" fill="#fff" stroke="#5b3fa0" stroke-width="2"/>
+<text x="381.0" y="188" font-size="16.5" font-weight="700" fill="#16202c" text-anchor="middle" font-family="Consolas, monospace">run_knime</text>
+<text x="381.0" y="214" font-size="14" font-weight="400" fill="#55606e" text-anchor="middle">files</text>
+<path d="M474 195 H491" fill="none" stroke="#5b3fa0" stroke-width="2" marker-end="url(#a5b3fa0)"/>
+<rect x="494" y="158" width="186" height="74" rx="8" fill="#fff" stroke="#5b3fa0" stroke-width="2"/>
+<text x="587.0" y="188" font-size="16.5" font-weight="700" fill="#16202c" text-anchor="middle" font-family="Consolas, monospace">load_staging</text>
+<text x="587.0" y="214" font-size="14" font-weight="400" fill="#55606e" text-anchor="middle">transaction 1</text>
+<path d="M680 195 H697" fill="none" stroke="#5b3fa0" stroke-width="2" marker-end="url(#a5b3fa0)"/>
+<rect x="700" y="158" width="186" height="74" rx="8" fill="#fff" stroke="#5b3fa0" stroke-width="2"/>
+<text x="793.0" y="188" font-size="16.5" font-weight="700" fill="#16202c" text-anchor="middle" font-family="Consolas, monospace">run_dq_checks</text>
+<text x="793.0" y="214" font-size="14" font-weight="400" fill="#55606e" text-anchor="middle">transaction 2</text>
+<path d="M886 195 H903" fill="none" stroke="#5b3fa0" stroke-width="2" marker-end="url(#a5b3fa0)"/>
+<rect x="906" y="158" width="186" height="74" rx="8" fill="#fff" stroke="#5b3fa0" stroke-width="2"/>
+<text x="999.0" y="188" font-size="16.5" font-weight="700" fill="#16202c" text-anchor="middle" font-family="Consolas, monospace">load_dw</text>
+<text x="999.0" y="214" font-size="14" font-weight="400" fill="#55606e" text-anchor="middle">transaction 3</text>
+<path d="M1092 195 H1109" fill="none" stroke="#5b3fa0" stroke-width="2" marker-end="url(#a5b3fa0)"/>
+<rect x="1112" y="158" width="186" height="74" rx="8" fill="#fff" stroke="#5b3fa0" stroke-width="2"/>
+<text x="1205.0" y="188" font-size="16.5" font-weight="700" fill="#16202c" text-anchor="middle" font-family="Consolas, monospace">refresh_dashboard</text>
+<text x="1205.0" y="214" font-size="14" font-weight="400" fill="#55606e" text-anchor="middle">transaction 4</text>
+<path d="M1298 195 H1315" fill="none" stroke="#5b3fa0" stroke-width="2" marker-end="url(#a5b3fa0)"/>
+<rect x="1318" y="158" width="186" height="74" rx="8" fill="#fff" stroke="#5b3fa0" stroke-width="2"/>
+<text x="1411.0" y="188" font-size="16.5" font-weight="700" fill="#16202c" text-anchor="middle" font-family="Consolas, monospace">audit_summary</text>
+<text x="1411.0" y="214" font-size="14" font-weight="400" fill="#55606e" text-anchor="middle">read only</text>
+<rect x="40" y="300" width="200" height="190" rx="8" fill="#fafbfc" stroke="#16202c" stroke-width="2"/>
+<text x="54" y="327" font-size="17" font-weight="700" fill="#16202c" text-anchor="start">Raw files</text>
+<text x="54" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">02_data/raw/&lt;batch&gt;</text>
+<text x="54" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Never modified</text>
+<text x="54" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start"></text>
+<text x="54" y="419" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">day1: full load</text>
+<text x="54" y="441" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">day2…: new and</text>
+<text x="54" y="463" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">changed rows</text>
+<rect x="288" y="300" width="186" height="190" rx="8" fill="#fdf8f0" stroke="#a85a00" stroke-width="2"/>
+<text x="302" y="327" font-size="17" font-weight="700" fill="#a85a00" text-anchor="start">KNIME</text>
+<text x="302" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Profiling, cleaning</text>
+<text x="302" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Conversion</text>
+<text x="302" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Rules on each row</text>
+<text x="302" y="419" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">PASS, REVIEW,</text>
+<text x="302" y="441" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">REJECT (provisional)</text>
+<rect x="288" y="530" width="186" height="146" rx="8" fill="#fff" stroke="#a85a00" stroke-width="2"/>
+<text x="302" y="557" font-size="17" font-weight="700" fill="#a85a00" text-anchor="start">Prepared files</text>
+<text x="302" y="583" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">processed/</text>
+<text x="302" y="605" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">quarantine/</text>
+<text x="302" y="627" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">manifest with the</text>
+<text x="302" y="649" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">fingerprints</text>
+<rect x="482" y="284" width="828" height="408" rx="10" fill="#f0f8f7" stroke="#0b6e69" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="498" y="676" font-size="16" font-weight="700" fill="#0b6e69" text-anchor="start">PostgreSQL, database retail_dw</text>
+<rect x="494" y="300" width="186" height="190" rx="8" fill="#fff" stroke="#0b6e69" stroke-width="2"/>
+<text x="508" y="327" font-size="17" font-weight="700" fill="#0b6e69" text-anchor="start">staging</text>
+<text x="508" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Text columns</text>
+<text x="508" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">One batch at a time</text>
+<text x="508" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Owner: batch and</text>
+<text x="508" y="419" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">run token</text>
+<rect x="700" y="300" width="186" height="190" rx="8" fill="#fff" stroke="#0b6e69" stroke-width="2"/>
+<text x="714" y="327" font-size="17" font-weight="700" fill="#0b6e69" text-anchor="start">Quality gate</text>
+<text x="714" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Rules in SQL: keys,</text>
+<text x="714" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">duplicates, values</text>
+<text x="714" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Faulty row → REJECT</text>
+<text x="714" y="419" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">9 checks on the rest</text>
+<text x="714" y="441" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Marks the batch valid</text>
+<rect x="906" y="300" width="186" height="190" rx="8" fill="#fff" stroke="#0b6e69" stroke-width="2"/>
+<text x="920" y="327" font-size="17" font-weight="700" fill="#0b6e69" text-anchor="start">dw</text>
+<text x="920" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">3 dimensions, sales</text>
+<text x="920" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Exact amounts</text>
+<text x="920" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">New rows inserted,</text>
+<text x="920" y="419" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">changed rows updated</text>
+<text x="920" y="441" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">All or nothing</text>
+<rect x="1112" y="300" width="186" height="190" rx="8" fill="#fff" stroke="#0b6e69" stroke-width="2"/>
+<text x="1126" y="327" font-size="17" font-weight="700" fill="#0b6e69" text-anchor="start">analytics</text>
+<text x="1126" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">4 materialized views</text>
+<text x="1126" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">refreshed together</text>
+<text x="1126" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">3 governance views</text>
+<path d="M240 395 H284" fill="none" stroke="#16202c" stroke-width="2" marker-end="url(#a16202c)"/>
+<path d="M381.0 490 V526" fill="none" stroke="#a85a00" stroke-width="2" marker-end="url(#aa85a00)"/>
+<path d="M474 603 H587.0 V494" fill="none" stroke="#a85a00" stroke-width="2" marker-end="url(#aa85a00)"/>
+<path d="M680 395 H696" fill="none" stroke="#0b6e69" stroke-width="2" marker-end="url(#a0b6e69)"/>
+<path d="M886 395 H902" fill="none" stroke="#0b6e69" stroke-width="2" marker-end="url(#a0b6e69)"/>
+<path d="M1092 395 H1108" fill="none" stroke="#0b6e69" stroke-width="2" marker-end="url(#a0b6e69)"/>
+<path d="M381.0 232 V296" stroke="#5b3fa0" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#a5b3fa0)"/>
+<path d="M587.0 232 V296" stroke="#5b3fa0" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#a5b3fa0)"/>
+<path d="M793.0 232 V296" stroke="#5b3fa0" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#a5b3fa0)"/>
+<path d="M999.0 232 V296" stroke="#5b3fa0" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#a5b3fa0)"/>
+<path d="M1205.0 232 V296" stroke="#5b3fa0" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#a5b3fa0)"/>
+<rect x="1560" y="300" width="200" height="190" rx="8" fill="#f3f7fc" stroke="#1d4f91" stroke-width="2"/>
+<text x="1574" y="327" font-size="17" font-weight="700" fill="#1d4f91" text-anchor="start">Power BI</text>
+<text x="1574" y="353" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Import mode</text>
+<text x="1574" y="375" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Five analysis pages</text>
+<text x="1574" y="397" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">One governance page</text>
+<path d="M1298 395 H1556" fill="none" stroke="#1d4f91" stroke-width="2" marker-end="url(#a1d4f91)" stroke-dasharray="8 5"/>
+<text x="1425.0" y="364" font-size="14.5" font-weight="600" fill="#1d4f91" text-anchor="start">Second refresh,</text>
+<text x="1425.0" y="383" font-size="14.5" font-weight="600" fill="#1d4f91" text-anchor="start">made by hand</text>
+<rect x="700" y="530" width="392" height="104" rx="8" fill="#fdf3f3" stroke="#a3262a" stroke-width="2"/>
+<text x="714" y="557" font-size="17" font-weight="700" fill="#a3262a" text-anchor="start">Quarantine: audit.rejected_records</text>
+<text x="714" y="583" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Batch, line in the file, reason, original values</text>
+<text x="714" y="605" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Written by transaction 3, with the accepted sales</text>
+<path d="M793.0 490 V526" fill="none" stroke="#a3262a" stroke-width="2" marker-end="url(#aa3262a)"/>
+<path d="M999.0 490 V526" fill="none" stroke="#a3262a" stroke-width="2" marker-end="url(#aa3262a)"/>
+<rect x="270" y="730" width="1250" height="150" rx="10" fill="#faf7ee" stroke="#6b5520" stroke-width="2"/>
+<text x="288" y="760" font-size="17" font-weight="700" fill="#6b5520" text-anchor="start">audit schema</text>
+<text x="1502" y="760" font-size="14.5" font-weight="400" fill="#55606e" text-anchor="end">audit_summary checks: delivered = accepted + rejected</text>
+<rect x="288" y="776" width="232" height="88" rx="8" fill="#fff" stroke="#6b5520" stroke-width="1.3"/>
+<text x="300" y="801" font-size="15" font-weight="700" fill="#16202c" text-anchor="start" font-family="Consolas, monospace">etl_run_log</text>
+<text x="300" y="825" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">each load, its counts</text>
+<text x="300" y="848" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">and fingerprint</text>
+<rect x="533" y="776" width="232" height="88" rx="8" fill="#fff" stroke="#6b5520" stroke-width="1.3"/>
+<text x="545" y="801" font-size="15" font-weight="700" fill="#16202c" text-anchor="start" font-family="Consolas, monospace">dq_checks_log</text>
+<text x="545" y="825" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">each check of</text>
+<text x="545" y="848" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">each run</text>
+<rect x="778" y="776" width="232" height="88" rx="8" fill="#fff" stroke="#6b5520" stroke-width="1.3"/>
+<text x="790" y="801" font-size="15" font-weight="700" fill="#16202c" text-anchor="start" font-family="Consolas, monospace">dim_change_audit</text>
+<text x="790" y="825" font-size="14.5" font-weight="700" fill="#16202c" text-anchor="start" font-family="Consolas, monospace">fact_change_audit</text>
+<text x="790" y="848" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">old and new values</text>
+<rect x="1023" y="776" width="232" height="88" rx="8" fill="#fff" stroke="#6b5520" stroke-width="1.3"/>
+<text x="1035" y="801" font-size="15" font-weight="700" fill="#16202c" text-anchor="start" font-family="Consolas, monospace">dashboard_refresh_log</text>
+<text x="1035" y="825" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">each refresh</text>
+<text x="1035" y="848" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">of the views</text>
+<rect x="1268" y="776" width="232" height="88" rx="8" fill="#fff" stroke="#6b5520" stroke-width="1.3"/>
+<text x="1280" y="801" font-size="15" font-weight="700" fill="#16202c" text-anchor="start" font-family="Consolas, monospace">failed_loads</text>
+<text x="1280" y="825" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">task, attempt, error</text>
+<text x="1280" y="848" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">own transaction</text>
+<path d="M1411.0 232 V726" fill="none" stroke="#5b3fa0" stroke-width="1.6" marker-end="url(#a5b3fa0)" stroke-dasharray="4 4"/>
+<path d="M1072 634 V726" fill="none" stroke="#6b5520" stroke-width="2" marker-end="url(#a6b5520)"/>
+<rect x="40" y="912" width="560" height="120" rx="8" fill="#fafbfc" stroke="#c3cad3" stroke-width="1.5"/>
+<text x="56" y="940" font-size="17" font-weight="700" fill="#a3262a" text-anchor="start">When a step fails</text>
+<text x="56" y="967" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Its transaction is rolled back and the next steps do not run.</text>
+<text x="56" y="990" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Airflow tries again twice; each failure goes to failed_loads.</text>
+<text x="56" y="1013" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Starting the batch again is safe: rows already loaded are not added twice.</text>
+<rect x="620" y="912" width="560" height="120" rx="8" fill="#fafbfc" stroke="#c3cad3" stroke-width="1.5"/>
+<text x="636" y="940" font-size="17" font-weight="700" fill="#0b6e69" text-anchor="start">Who can do what</text>
+<text x="636" y="967" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">etl_service: writes staging; loads dw only through a procedure</text>
+<text x="636" y="990" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">bi_analyst: reads dw and analytics · auditor: reads the logs</text>
+<text x="636" y="1013" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">store_manager: reads its own stores (row-level security)</text>
+<rect x="1200" y="912" width="560" height="120" rx="8" fill="#fafbfc" stroke="#c3cad3" stroke-width="1.5"/>
+<text x="1216" y="940" font-size="17" font-weight="700" fill="#5b3fa0" text-anchor="start">Two runs at the same time</text>
+<text x="1216" y="967" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Airflow runs one batch at a time.</text>
+<text x="1216" y="990" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Table locks: two loads run one after the other.</text>
+<text x="1216" y="1013" font-size="14.5" font-weight="400" fill="#16202c" text-anchor="start">Run token: a step refuses staging rows of another run.</text></svg>

@@ -1,0 +1,41 @@
+\section{Architecture}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../../01_architecture/architecture_diagram.png}
+  \caption{Architecture of the pipeline.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+\textbf{Component} & \textbf{Responsible for} & \textbf{Not responsible for} \\
+\midrule
+KNIME & Profiling, cleaning, conversion, rules on one row & Comparing with data already loaded \\
+Airflow & Order, parameters, retries, timeouts, history & Transforming data, database consistency \\
+PostgreSQL & Final validation, exact amounts, transactions, history, rights & Reading raw files \\
+Power BI & Display and exploration & Business rules \\
+\bottomrule
+\end{tabularx}
+\caption{Responsibilities.}
+\end{table}
+
+Data exists in distinct states: \textbf{raw} files, never modified; \textbf{processed} and \textbf{quarantine} files written by KNIME; \texttt{staging}, in text columns; \texttt{dw}, validated and constrained; \texttt{analytics}, ready for the dashboard. The \texttt{audit} schema records what happened.
+
+\subsection{Choices and alternatives}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Chosen} & \textbf{Alternative} & \textbf{Reason} \\
+\midrule
+PostgreSQL & Lakehouse (Delta, Iceberg) & 44,000 sales, one machine. We need foreign keys and one transaction over several tables \\
+KNIME & Python (pandas) & Each rule is visible. Python would be easier to test and compare \\
+Airflow & cron, Task Scheduler & Dependencies, retry of one step, history \\
+SQL and PL/pgSQL & dbt & Useful for a larger model; one more tool for seven views \\
+Delta files & Change data capture & The sources are files: there is no log to read \\
+Power BI Import & DirectQuery & Fast pages, small data. It needs a second refresh \\
+\bottomrule
+\end{tabularx}
+\caption{Technology choices.}
+\end{table}

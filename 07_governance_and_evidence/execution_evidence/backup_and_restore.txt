@@ -1,0 +1,12 @@
+$ python 04_database/backup_restore.py backup --file retail_dw.dump
+Backup written: retail_dw.dump (1,023,039 bytes), 22 tables and views described
+
+$ python 04_database/backup_restore.py restore --file retail_dw.dump --database retail_dw_copy
+  same      tables: 22
+  same      routines: 18
+  same      triggers: 4
+  same      constraints: 65
+  same      policies: 6
+  same      privileges: 49
+  same      totals: 2
+Restored and verified: database retail_dw_copy, revenue 2470845.67

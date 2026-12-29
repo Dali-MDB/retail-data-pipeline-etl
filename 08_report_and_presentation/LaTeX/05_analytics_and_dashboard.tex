@@ -1,0 +1,29 @@
+\section{Dashboard}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../07_governance_and_evidence/screenshots/dashboard_1_executive_overview.png}
+  \caption{Executive overview after the four batches.}
+\end{figure}
+
+\subsection{What is new}
+\begin{itemize}
+  \item \textbf{Validated data only:} seven objects of the \texttt{analytics} schema, no CSV file.
+  \item \textbf{Trends:} growth from month to month (\texttt{LAG}), three-month average, revenue since January, on a complete calendar.
+  \item \textbf{Pareto:} 96 of 400 products bring 80.06\,\% of the revenue. The product that crosses 80\,\% belongs to class A. Classes B and C have 135 and 169 products.
+  \item \textbf{Health scores:} products and stores compared by \texttt{PERCENT\_RANK} on revenue, margin or average sale, and share of sales without alert. The weights are our choice. A product without sales has no score.
+  \item \textbf{Governance page:} rejected rows with their reasons, sales to review, status and dates.
+\end{itemize}
+
+\subsection{Correct aggregation}
+Revenue, profit and units can be added up. Margin and average sale are computed again from the totals. Distinct customers cannot be added over months, so the report leaves the total empty. Tables are linked by \texttt{product\_key}; an earlier version linked them by an amount.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../07_governance_and_evidence/screenshots/dashboard_6_data_governance.png}
+  \caption{Data governance and freshness.}
+\end{figure}
+
+\subsection{Is it up to date?}
+There are two refreshes. The pipeline refreshes the four materialized views in one transaction. Power BI then imports them, by hand. The status \texttt{REFRESH\_PENDING} appears if the warehouse is ahead of the views, \texttt{FAILED} after a failure, and \texttt{ATTENTION\_REQUIRED} if an older failure is still open. PostgreSQL cannot see the import of Power BI, so the page shows its date.
+
+The delivered file holds the real result of the four batches, copied from a test server. It must be refreshed once on the target machine.

@@ -1,0 +1,59 @@
+Pager usage is off.
+BEGIN
+CREATE TABLE
+CREATE TABLE
+1. OUT parameters: one call, two results
+CREATE FUNCTION
+ lowest | highest 
+--------+---------
+   1.28 |   38.99
+(1 row)
+
+2. INOUT parameter: the procedure receives a price and returns it rounded to .99
+CREATE PROCEDURE
+ p_price 
+---------
+   12.99
+(1 row)
+
+3. BEFORE row trigger: it changes NEW before the row is written
+CREATE FUNCTION
+CREATE TRIGGER
+4. AFTER statement trigger with a transition table: one log row per statement, whatever its size
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 5
+ product_key | current_price | proposed_price |  reason   
+-------------+---------------+----------------+-----------
+           1 |         11.49 |          11.92 | not given
+           2 |         36.99 |          38.36 | not given
+           3 |         84.99 |          88.13 | not given
+           4 |          6.99 |           7.25 | not given
+           5 |         90.99 |          94.36 | not given
+(5 rows)
+
+ operation | changed_rows | average_change 
+-----------+--------------+----------------
+ INSERT    |            5 |           1.71
+(1 row)
+
+5. INSTEAD OF trigger: a view over a join becomes writable
+CREATE VIEW
+CREATE FUNCTION
+CREATE TRIGGER
+UPDATE 1
+ product_key | proposed_price 
+-------------+----------------
+           1 |          10.00
+(1 row)
+
+6. Row variables, loops, CASE and error diagnostics
+psql:04_database/12_plpgsql_demo.sql:114: NOTICE:  Product 1: 8 reductions of 5% keep a 10% margin, down to 7.62 (large room)
+psql:04_database/12_plpgsql_demo.sql:114: NOTICE:  First category with at least 10 products: Apparel (105)
+psql:04_database/12_plpgsql_demo.sql:114: NOTICE:  INTO STRICT: SQLSTATE P0002 when no row matches
+psql:04_database/12_plpgsql_demo.sql:114: NOTICE:  Refused by price_proposal_proposed_price_check (SQLSTATE 23514); only this block was undone
+DO
+7. The same change written as a loop and as one statement
+psql:04_database/12_plpgsql_demo.sql:139: NOTICE:  Row by row: 349 ms, one statement: 36 ms
+DO
+ROLLBACK

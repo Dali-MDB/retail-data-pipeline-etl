@@ -1,0 +1,14 @@
+Original runs in WSL2 with KNIME, exported from the Airflow metadata database (05_airflow/airflow.db)
+First version of the DAG, five tasks. Times are in UTC.
+
+batch | task_id | state | attempts | seconds | started
+day1 | run_knime | success | 1 | 68.6 | 2026-12-14 10:58:55
+day1 | load_staging | success | 1 | 3.6 | 2026-12-14 11:00:05
+day1 | run_dq_checks | success | 1 | 2.7 | 2026-12-14 11:00:09
+day1 | load_dw | success | 1 | 3.6 | 2026-12-14 11:00:12
+day1 | audit_summary | success | 1 | 2.3 | 2026-12-14 11:00:17
+day2 | run_knime | success | 1 | 55.8 | 2026-12-14 11:11:39
+day2 | load_staging | success | 1 | 3.3 | 2026-12-14 11:12:35
+day2 | run_dq_checks | success | 1 | 2.3 | 2026-12-14 11:12:39
+day2 | load_dw | success | 1 | 2.5 | 2026-12-14 11:12:42
+day2 | audit_summary | success | 1 | 2.1 | 2026-12-14 11:12:45

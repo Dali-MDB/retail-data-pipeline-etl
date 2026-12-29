@@ -1,0 +1,60 @@
+Batches loaded (audit.etl_run_log)
+ run_id |   batch_name   |  load_mode  | products | accepted | review | inserted | updated | rejected |      loaded_at      
+--------+----------------+-------------+----------+----------+--------+----------+---------+----------+---------------------
+      1 | day1           | initial     |      400 |    43900 |    253 |    43900 |       0 |        0 | 2026-12-28 13:59:12
+      2 | day2           | incremental |        3 |       20 |      0 |       20 |       0 |        0 | 2026-12-28 13:59:28
+      3 | day2_corrupted | incremental |        0 |        2 |      2 |        2 |       0 |        6 | 2026-12-28 13:59:40
+      4 | day2           | replay      |        0 |       20 |      0 |        0 |       0 |        0 | 2026-12-28 13:59:56
+      5 | day3           | incremental |        0 |        1 |      0 |        1 |       0 |        3 | 2026-12-28 14:00:15
+      6 | day2           | replay      |        0 |       20 |      0 |        0 |       0 |        0 | 2026-12-28 14:02:50
+(6 rows)
+
+Failed loads (audit.failed_loads)
+ failure_id | batch_name |  load_mode  | failed_task | attempted_by |      failed_at      
+------------+------------+-------------+-------------+--------------+---------------------
+          1 | day9       | incremental | run_knime   | etl_loader   | 2026-12-28 14:02:31
+(1 row)
+
+Quarantine (audit.rejected_records)
+   batch_name   | sale_id |    rejection_reason    
+----------------+---------+------------------------
+ day2_corrupted | 43921   | INVALID_QUANTITY
+ day2_corrupted | 43922   | INVALID_QUANTITY
+ day2_corrupted | 43923   | INVALID_QUANTITY
+ day2_corrupted | 43924   | INVALID_DISCOUNT
+ day2_corrupted | 43925   | INVALID_DISCOUNT
+ day2_corrupted | 43926   | INVALID_REVENUE
+ day3           | 43901   | SALE_ID_REUSED
+ day3           | 43931   | MISSING_OR_INVALID_KEY
+ day3           | 43932   | INVALID_QUANTITY
+(9 rows)
+
+Price changes (audit.dim_change_audit)
+ batch_name | product_key | old_price | new_price 
+------------+-------------+-----------+-----------
+ day2       |           1 | 10.99     | 11.49
+ day2       |           2 | 34.99     | 36.99
+ day2       |           3 | 80.99     | 84.99
+(3 rows)
+
+Quality gate and quarantine rate per batch
+   batch_name   | dq_gate_status | last_accepted_rows | last_review_rows | last_rejected_rows | quarantine_rate_pct 
+----------------+----------------+--------------------+------------------+--------------------+---------------------
+ day1           | PASS           |              43900 |              253 |                  0 |                0.00
+ day2           | PASS           |                 20 |                0 |                  0 |                0.00
+ day2_corrupted | PASS           |                  2 |                2 |                  6 |               75.00
+ day3           | PASS           |                  1 |                0 |                  3 |               75.00
+(4 rows)
+
+Pipeline status
+ pipeline_status | total_dw_sales | total_failed_loads 
+-----------------+----------------+--------------------
+ HEALTHY         |          43923 |                  1
+(1 row)
+
+Warehouse against dashboard
+ warehouse_sales | dashboard_sales | warehouse_revenue | dashboard_revenue 
+-----------------+-----------------+-------------------+-------------------
+           43923 |           43923 |        2470845.67 |        2470845.67
+(1 row)
+

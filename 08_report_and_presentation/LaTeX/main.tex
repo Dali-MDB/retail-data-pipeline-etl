@@ -1,0 +1,141 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{tikz}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\definecolor{navy}{HTML}{0F2942}
+\definecolor{blueaccent}{HTML}{1D4E89}
+\definecolor{tealaccent}{HTML}{0E7C7B}
+\definecolor{codebg}{HTML}{F1F5F9}
+
+\hypersetup{colorlinks=true, linkcolor=blueaccent, urlcolor=tealaccent}
+
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!40},
+  keywordstyle=\color{blueaccent}\bfseries,
+  commentstyle=\color{gray},
+  showstringspaces=false
+}
+
+\title{\textbf{\color{navy}Reliable Retail Data Pipeline}\\[6pt]
+\large ESI Applied Data Analytics \& Data Engineering — Workshop \#02}
+\author{Team Members 1, 2, 3 \& 4\\
+\small KNIME $\cdot$ Apache Airflow $\cdot$ PostgreSQL $\cdot$ Power BI}
+\date{December 2026}
+
+% Let long identifiers break after an underscore instead of running into the margin
+\renewcommand{\_}{\textunderscore\allowbreak}
+\emergencystretch=3em
+
+\begin{document}
+\maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Context and Results}
+Workshop \#01 analysed a retail dataset with SQL scripts run by hand and a dashboard built on static files. Workshop \#02 turns this work into a pipeline: files arrive in batches, are prepared by KNIME, checked and loaded by PostgreSQL, orchestrated by Airflow and shown in Power BI.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Batch} & \textbf{Delivered} & \textbf{Accepted} & \textbf{To review} & \textbf{Rejected} & \textbf{Sales after} \\
+\midrule
+\texttt{day1}, full load & 43,900 & 43,900 & 150 & 0 & 43,900 \\
+\texttt{day2}, new sales and prices & 20 & 20 & 0 & 0 & 43,920 \\
+\texttt{day2\_corrupted}, faulty rows & 8 & 2 & 2 & 6 & 43,922 \\
+\texttt{day3}, failure cases & 4 & 1 & 0 & 3 & 43,923 \\
+\bottomrule
+\end{tabular}
+\caption{The four batches, run on 28 December 2026 with KNIME.}
+\end{table}
+
+\noindent Final revenue is 2,470,845.67 and gross profit 802,802.72. Both are the same in the raw files, the warehouse and the dashboard views.
+
+\subsection{Dataset}
+The dataset is a star: 731 dates, 400 products, 20 stores and the sales. One row of \texttt{fact\_sales} is one product sold once. The source has no basket number, no customer file and no currency. We therefore speak of \emph{sales}, not orders, and \texttt{customer\_key} is stored but not checked.
+
+\input{01_architecture}
+\input{02_knime_and_dq}
+\input{03_database_and_governance}
+\input{04_airflow_orchestration}
+\input{05_analytics_and_dashboard}
+
+\section{Tests}
+\texttt{tests/run\_tests.py} creates its own databases, runs 69 checks and drops them. All passed on 28 December 2026, with the genuine KNIME.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYr}
+\toprule
+\textbf{Subject} & \textbf{Examples} & \textbf{Tests} \\
+\midrule
+Loading & Empty database, full load, new rows, corrections, replay, other row order & T01--T10 \\
+Quality & Duplicates, empty and unreadable values, limits, unknown keys & T11--T28 \\
+Failures and late files & Error in a load, retry, reused name, old version & T29--T32 \\
+Concurrency & Same batch twice, staging replaced before and after the checks & T33--T36 \\
+Triggers and rights & Audit, rollback, each role & T37--T40 \\
+Dashboard and backup & States, totals, Pareto limits, restore & T41--T45 \\
+Demonstrations, DAG definition & Scripts 07 to 12 & T47--T53 \\
+KNIME & Four batches and one batch of awkward rows & K1--K5 \\
+\bottomrule
+\end{tabularx}
+\caption{Automated tests.}
+\end{table}
+
+\textbf{Not executed.} The current DAG was not run in Airflow: no Linux with Airflow was available. Its six scripts were run in the same order, with KNIME, by \texttt{run\_without\_airflow.py}. Earlier versions of the DAG did run in Airflow. The refresh of the Power BI file through its own connection was not executed either.
+
+\input{06_llms_in_data_engineering}
+
+\section{Difficulties}
+\begin{itemize}
+  \item \textbf{0.02 is not 0.02.} KNIME found a difference of 0.020000000000038654 and sent 103 correct sales to review. Exact decimals solve it.
+  \item \textbf{A simulator hid two defects.} A Python stand-in for KNIME passed every test. The genuine KNIME stopped on a key written \texttt{1.0} and turned a sale present twice into eight rows.
+  \item \textbf{A batch could be lost.} If another run replaced the staging rows between two steps, the first batch disappeared without an error. The run token now stops this.
+  \item \textbf{Old prices came back.} A batch without a product file borrowed the one of \texttt{day1} and loaded it. Borrowed files are now used as context only.
+  \item \textbf{Two systems.} Airflow runs in WSL2, KNIME and PostgreSQL in Windows. Paths are converted and PostgreSQL must accept connections from WSL2.
+\end{itemize}
+
+\section{Limits and Improvements}
+\begin{itemize}
+  \item Runs are started by hand. A file sensor or a schedule could start them.
+  \item The files have no date of issue. A late file is refused only if its values equal a version already replaced. A version number in the files would solve this.
+  \item Products keep their current cost only (SCD type 1), so a cost change also changes past profit. SCD type 2 needs validity dates from the source.
+  \item One staging area: batches run one after the other.
+  \item Backups are logical and full. WAL archiving would reduce the possible loss.
+\end{itemize}
+
+\section{Conclusion}
+A batch can be loaded, repeated, interrupted or wrong, and the warehouse stays correct. Each rejected row keeps its reason and its original values. Each figure of the dashboard can be followed back to the raw file. The next step is a run of the current DAG in Airflow and a refresh of the report on the target machine.
+
+\appendix
+\section{Supporting Documents}
+\begin{tabularx}{\textwidth}{lY}
+\toprule
+\textbf{File} & \textbf{Content} \\
+\midrule
+\texttt{04\_database/README.md} & Routines, batch contract, states, roles \\
+\texttt{04\_database/CONCURRENCY\_AND\_RECOVERY.md} & Schedules, precedence graphs, locks, recovery \\
+\texttt{07\_\ldots/data\_quality\_rules.md} & Every rule, with its test \\
+\texttt{07\_\ldots/data\_lineage.md} & From raw columns to indicators \\
+\texttt{07\_\ldots/data\_dictionary\_v2.xlsx} & 331 columns, constraints, routines, privileges \\
+\texttt{07\_\ldots/execution\_evidence.md} & Logs, outputs, screenshots \\
+\texttt{tests/results.md} & Result of each test \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

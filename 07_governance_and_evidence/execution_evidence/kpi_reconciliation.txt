@@ -1,0 +1,16 @@
+Main figures computed three times: from the raw CSV files in Python (decimal), from dw, from analytics.
+After day1, day2, day2_corrupted and day3.
+
+Figure                 Raw files     Warehouse         Views  Same
+Sales                      43923         43923         43923  yes
+Total revenue         2470845.67    2470845.67    2470845.67  yes
+Units                      69278         69278         69278  yes
+Gross profit          802802.720     802802.72     802802.72  yes
+Margin %                   32.49         32.49         32.49  yes
+Average sale               56.25         56.25         56.25  yes
+Sales to review              152           152           152  yes
+Products class A              96                          96  yes
+Products class B             135                         135  yes
+Products class C             169                         169  yes
+
+Result: all figures agree

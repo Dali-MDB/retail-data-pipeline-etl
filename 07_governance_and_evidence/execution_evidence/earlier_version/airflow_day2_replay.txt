@@ -1,0 +1,91 @@
+DAG retail_etl_pipeline, run t4_day2_replay
+
+--- run_knime, attempt=1 ---
+2026-12-28T12:59:49 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:49 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_knime.py --batch day2']
+2026-12-28T12:59:49 INFO    Output:
+2026-12-28T12:59:52 INFO    Patched 12/12 String Configuration nodes + hardcoded fallback paths.
+2026-12-28T12:59:52 INFO    SIMULATED KNIME: 20 sales, 0 rejected
+2026-12-28T12:59:52 INFO    
+2026-12-28T12:59:52 INFO    KNIME Exit code: 0
+2026-12-28T12:59:52 INFO    Not published: dim_date_processed.csv (no such file in batch 'day2')
+2026-12-28T12:59:52 INFO    Not published: dim_store_processed.csv (no such file in batch 'day2')
+2026-12-28T12:59:52 INFO    Command exited with return code 0
+2026-12-28T12:59:52 INFO    Pushing xcom
+
+--- load_staging, attempt=1 ---
+2026-12-28T12:59:52 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:52 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/load_staging.py --batch day2 --include-quarantine']
+2026-12-28T12:59:52 INFO    Output:
+2026-12-28T12:59:53 INFO    Skipped dim_date_processed.csv: not supplied with this batch
+2026-12-28T12:59:53 INFO    Loaded dim_product_processed.csv -> staging.stg_dim_product
+2026-12-28T12:59:53 INFO    Skipped dim_store_processed.csv: not supplied with this batch
+2026-12-28T12:59:53 INFO    Loaded validated_records.csv -> staging.stg_fact_sales
+2026-12-28T12:59:53 INFO    Loaded rejected_records.csv -> staging.stg_fact_sales
+2026-12-28T12:59:53 INFO    
+2026-12-28T12:59:53 INFO    Staging row counts for batch 'day2':
+2026-12-28T12:59:53 INFO      staging.stg_dim_date: 0
+2026-12-28T12:59:53 INFO      staging.stg_dim_product: 3
+2026-12-28T12:59:53 INFO      staging.stg_dim_store: 0
+2026-12-28T12:59:53 INFO      staging.stg_fact_sales: 20
+2026-12-28T12:59:53 INFO    Command exited with return code 0
+2026-12-28T12:59:53 INFO    Pushing xcom
+
+--- run_dq_checks, attempt=1 ---
+2026-12-28T12:59:55 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:55 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_dq_checks.py --batch day2']
+2026-12-28T12:59:55 INFO    Output:
+2026-12-28T12:59:55 INFO    Running DQ checks for batch 'day2':
+2026-12-28T12:59:55 INFO      [PASS] non_empty_staging_sales (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] null_keys_fact_sales (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] non_positive_amounts_or_qty (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] duplicate_sale_id_in_batch (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] ri_date_key (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] ri_product_key (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] ri_store_key (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO      [PASS] valid_quality_status (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:55 INFO    
+2026-12-28T12:59:55 INFO    All 8 DQ checks passed for batch 'day2'.
+2026-12-28T12:59:55 INFO    Command exited with return code 0
+2026-12-28T12:59:55 INFO    Pushing xcom
+
+--- load_dw, attempt=1 ---
+2026-12-28T12:59:56 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:56 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 -c "\nimport sys\nfrom pathlib import Path\nfrom contextlib import closing\nsys.path.insert(0, \'05_airflow/scripts\')\nfrom pipeline_common import load_env, get_pg_connection\nload_env(Path(\'.env\'))\nbatch = \'day2\'\nwith closing(get_pg_connection()) as conn:\n    with conn, conn.cursor() as cur:\n        cur.execute(\'SELECT EXISTS (SELECT 1 FROM audit.etl_run_log WHERE batch_name = %s)\', (batch,))\n        already_logged = cur.fetchone()[0]\n        is_initial = (batch == \'day1\') and not already_logged\n        cur.execute(\'CALL dw.load_staged_batch(%s, %s)\', (batch, is_initial))\nprint(f\'Loaded DW for batch={batch} (initial={is_initial})\')\n"']
+2026-12-28T12:59:56 INFO    Output:
+2026-12-28T12:59:56 INFO    Loaded DW for batch=day2 (initial=False)
+2026-12-28T12:59:56 INFO    Command exited with return code 0
+2026-12-28T12:59:56 INFO    Pushing xcom
+
+--- refresh_dashboard, attempt=1 ---
+2026-12-28T12:59:58 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:58 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/refresh_dashboard.py']
+2026-12-28T12:59:58 INFO    Output:
+2026-12-28T12:59:59 INFO    NOTICE:  Refreshed analytics.mv_monthly_summary
+2026-12-28T12:59:59 INFO    NOTICE:  Refreshed analytics.mv_pareto_products
+2026-12-28T12:59:59 INFO    NOTICE:  Refreshed analytics.mv_product_health_score
+2026-12-28T12:59:59 INFO    NOTICE:  Refreshed analytics.mv_store_health_score
+2026-12-28T12:59:59 INFO    Command exited with return code 0
+2026-12-28T12:59:59 INFO    Pushing xcom
+
+--- audit_summary, attempt=1 ---
+2026-12-28T13:00:00 INFO    Tmp dir root location: /tmp
+2026-12-28T13:00:00 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 -c "\nimport json, sys\nfrom pathlib import Path\nfrom contextlib import closing\nsys.path.insert(0, \'05_airflow/scripts\')\nfrom pipeline_common import load_env, get_pg_connection\nload_env(Path(\'.env\'))\nbatch = \'day2\'\nwith closing(get_pg_connection()) as conn:\n    with conn.cursor() as cur:\n        cur.execute(\'\'\'SELECT batch_name, load_mode, date_rows_applied, product_rows_applied, store_rows_applied, accepted_rows, review_rows, sales_inserted, sales_updated, rejected_rows, quarantine_inserted, loaded_at::text FROM audit.etl_run_log WHERE batch_name = %s ORDER BY run_id DESC LIMIT 1\'\'\', (batch,))\n        row = cur.fetchone()\n        cols = [d.name for d in cur.description]\n        print(\'ETL Run Summary:\', json.dumps(dict(zip(cols, row)), indent=2) if row else \'No run logged\')\n        cur.execute(\'\'\'SELECT status, count(*) FROM audit.dq_checks_log WHERE batch_name = %s GROUP BY status ORDER BY status\'\'\', (batch,))\n        print(\'DQ Summary:\', cur.fetchall())\n"']
+2026-12-28T13:00:00 INFO    Output:
+2026-12-28T13:00:00 INFO    ETL Run Summary: {
+2026-12-28T13:00:00 INFO      "batch_name": "day2",
+2026-12-28T13:00:00 INFO      "load_mode": "replay",
+2026-12-28T13:00:00 INFO      "date_rows_applied": 0,
+2026-12-28T13:00:00 INFO      "product_rows_applied": 0,
+2026-12-28T13:00:00 INFO      "store_rows_applied": 0,
+2026-12-28T13:00:00 INFO      "accepted_rows": 20,
+2026-12-28T13:00:00 INFO      "review_rows": 0,
+2026-12-28T13:00:00 INFO      "sales_inserted": 0,
+2026-12-28T13:00:00 INFO      "sales_updated": 0,
+2026-12-28T13:00:00 INFO      "rejected_rows": 0,
+2026-12-28T13:00:00 INFO      "quarantine_inserted": 0,
+2026-12-28T13:00:00 INFO      "loaded_at": "2026-12-28 13:59:56.498494+01"
+2026-12-28T13:00:00 INFO    }
+2026-12-28T13:00:00 INFO    DQ Summary: [('PASS', 16)]
+2026-12-28T13:00:00 INFO    Command exited with return code 0
+2026-12-28T13:00:00 INFO    Pushing xcom

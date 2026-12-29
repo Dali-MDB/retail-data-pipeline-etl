@@ -1,0 +1,5 @@
+sale_id,customer_key,store_key,product_key,date_key,time_of_day,category,quantity,discount_pct,revenue,unit_price
+43901,601,1,1.0,20251225,09:15:00,Grocery,1,0.0,11.49,11.49
+43930,2001,2,2.0,20251225,10:30:00,Apparel,1,0.0,36.99,36.99
+43931,602,3,,20251226,11:45:00,Home,1,0.0,84.99,84.99
+43932,603,4,4.0,20251226,12:20:00,Grocery,0,0.0,0.0,6.99
