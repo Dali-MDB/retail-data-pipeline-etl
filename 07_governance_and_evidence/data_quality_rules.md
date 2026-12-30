@@ -1,160 +1,74 @@
-# Data Quality Rules
+# Data quality rules
 
-## 1. Purpose
+Each rule has one place that decides (**bold**). The other place applies it earlier, or as a last protection.
 
-This document describes the data quality checks implemented in the KNIME workflow for the workshop datasets.
-
-The rules are grouped by dataset. Results are reported only where execution was confirmed.
-
-## 2. Calendar dimension: `dim_date`
-
-| Check | Implementation / logic | Confirmed result |
+| Result | Meaning | What happens |
 |---|---|---|
-| Missing values | Statistics and missing-value inspection | No missing values in inspected columns, except `holiday_name` |
-| Year validity | Rule Engine: `year_check` | 731 OK |
-| Month validity | Rule Engine: `month_check` | 731 OK |
-| Day validity | Rule Engine: `day_check` | 731 OK |
-| Date key consistency | Compare `calculated_date_key` with `date_key` | 731 OK |
-| Date parsing | String to Date&Time | 731 parsed, no conversion failures |
-| Date continuity | Sort, Lag Column, Date&Time Difference and Rule Engine | 1 FIRST_ROW, 730 OK, 0 DATE_GAP |
-| Sales foreign key | Match `fact_sales.date_key` against `dim_date` | 43,900 OK |
+| `PASS` | No rule found a problem | Loaded |
+| `REVIEW` | The reported revenue does not match the computed one | Loaded and counted. Someone must look at it |
+| `REJECT` | The row cannot be trusted | Not loaded. Kept in `audit.rejected_records` with its reason, line and original values |
 
-### Special treatment: `holiday_name`
+The first reason found, in the order below, is the one recorded. `REJECT` always wins over `REVIEW`.
 
-The 709 missing values in `holiday_name` are expected for dates that are not holidays. They are semantically meaningful and should not be replaced blindly.
+Test numbers refer to the [test results](../tests/results.md).
 
-The `weekday_check` was not executed and is therefore not reported as validated.
+## 1. Sales
 
-## 3. Product dimension: `dim_product`
+Dataset `fact_sales`. KNIME = node #18 `business_check` unless noted. SQL = `staging.apply_sql_rules()`. Constraint = on `dw.fact_sales`.
 
-| Check | Implementation | Confirmed result |
-|---|---|---|
-| Missing-value inspection | Statistics / Missing Value | No missing values |
-| Primary-key uniqueness | Duplicate Row Filter on `product_key` | 400 unique rows |
-| Text standardization | String Manipulation with `strip()` on product name, category, subcategory and brand | Cleaned columns generated |
-| Product validation | Rule Engine: `product_check` | 400 OK |
-| Price validation | Rule Engine: `price_check` | 400 OK |
-| Product-name uniqueness | Duplicate Row Filter on `product_name_clean` | 400 unique rows |
-| Sales foreign key | Match `fact_sales.product_key` against `dim_product` | Validated |
+| ID | Objective | Condition for rejection | Applied by | Reason | Example → result | Test |
+|---|---|---|---|---|---|---|
+| S01 | Each sale can be identified and linked | A key is empty, not a whole number, or `sale_id` / `customer_key` ≤ 0 | KNIME, **SQL**, `NOT NULL`, `CHECK` | `MISSING_OR_INVALID_KEY` | `product_key` empty → rejected. `1.0` → key 1, accepted | T14 |
+| S02 | The amounts can be computed | Quantity, discount, revenue or price is empty, not a number, `NaN`, infinite or too large | KNIME, **SQL**, `NOT NULL` | `MISSING_OR_INVALID_MEASURE` | revenue `abc` → rejected | T15, T22 |
+| S03 | A sale is counted once | `sale_id` already seen in the batch, compared as a number | KNIME #210, **SQL**, primary key | `DUPLICATE_SALE_ID` | 3 identical lines → 1 accepted, 2 rejected | T11, T12, T13 |
+| S04 | Whole products are sold | Quantity below 1 or fractional | KNIME, **SQL**, `integer`, `CHECK` | `INVALID_QUANTITY` | `1.5` → rejected | T19 |
+| S05 | Discounts respect the policy | Outside 0 to 0.30 | KNIME, **SQL**, `CHECK` | `INVALID_DISCOUNT` | `0.35` → rejected | T20 |
+| S06 | Prices are real | `unit_price` ≤ 0 | KNIME, **SQL**, domain | `INVALID_UNIT_PRICE` | `0` → rejected | T20 |
+| S07 | Revenue is real | `revenue` ≤ 0 | KNIME, **SQL**, domain | `INVALID_REVENUE` | `0` → rejected | T20 |
+| S08 | The time exists | Not a time of day | **SQL**, `time` type | `INVALID_TIME` | `25:88:00` → rejected | T21 |
+| S09 | The product, store and date exist | Key in neither the batch nor the warehouse | **SQL**, foreign keys | `ORPHAN_PRODUCT_KEY`, `ORPHAN_STORE_KEY`, `ORPHAN_DATE_KEY` | product 99999 → rejected | T26, T27, T28 |
+| S10 | The category agrees with the product | Different from the category of the product, for new and corrected sales | **SQL** | `CATEGORY_MISMATCH` | `Home` for a Grocery product → rejected | T25 |
+| S11 | A number means one sale | Known `sale_id`, other customer, store, product or date | **SQL**, load procedure | `SALE_ID_REUSED` | Sale 43901 of `day3` → rejected | T07, T32e |
+| S12 | Old files do not erase corrections | Equal to a version already replaced | **SQL**, load procedure | `STALE_SALE_VERSION` | Old revenue sent again → rejected, unless `--allow-revert` | T32d |
+| S13 | Reported and computed revenue agree | `abs(revenue - quantity * unit_price * (1 - discount_pct)) > 0.02` | KNIME #12 (provisional), **`dw.load_staged_batch`**, `CHECK` | Not rejected: `REVIEW` | Difference 0.02 → `PASS`; 0.021 → `REVIEW` | T23, T24 |
 
-The workflow also generates product distribution and profitability analyses.
+**S13 in detail.** Sale 1426 has 6 × 47.44 = 284.64 and a reported revenue of 284.66. The difference is exactly 0.02, so it passes. Floating-point arithmetic gives 0.020000000000038654 and sent it to review, with 102 other sales. PostgreSQL now computes with `numeric` and without rounding: 150 sales of `day1` are `REVIEW`, not 253. The limit did not change.
 
-## 4. Store dimension: `dim_store`
+**A row with false calculated fields** (revenue 999.99, calculated 11.49, difference 0, `PASS`) enters the warehouse as `REVIEW` with its real difference, because the load ignores the calculated fields of the file (T24).
 
-| Check | Implementation / logic | Confirmed result |
-|---|---|---|
-| Missing-value inspection | Missing Value | 0 missing values |
-| Primary-key uniqueness | Duplicate Row Filter | 20 unique rows |
-| Text standardization | `strip()` on store name, city, region and store type | Cleaned columns generated |
-| Store type validity | Rule Engine: `store_type_check` | 20 OK |
-| Opening-date parsing | String to Date&Time | 20 valid dates |
-| Opening-date validity | Rule Engine: `opening_date_check` | 20 OK |
-| Future opening dates | Date&Time Difference and Rule Engine | 20 OK |
-| Store-name uniqueness | Duplicate Row Filter on `store_name_clean` | 20 unique rows |
-| Sales foreign key | Match `fact_sales.store_key` against `dim_store` | Validated |
+## 2. Dimensions
 
-Store type validation uses the following accepted values:
+A faulty dimension row stops the whole batch: a sale could depend on it.
 
-```text
-Standard
-Outlet
-Flagship
-```
+| ID | Dataset | Condition | Applied by |
+|---|---|---|---|
+| D01 | `dim_date` | Unique key; year, month, day and key agree with the date | KNIME (profiling), **constraints of `dw.dim_date`** |
+| D02 | `dim_date` | No missing day | KNIME #166 (profiling), demo 10 (recursive CTE) |
+| D03 | `dim_product` | Unique key; name, category, subcategory and brand are not empty | KNIME (profiling), **constraints of `dw.dim_product`** |
+| D04 | `dim_product` | Cost and price above 0 | KNIME #36 (profiling), **domain `dw.positive_amount`** |
+| D05 | `dim_product` | A price version already replaced does not come back | **`dw.load_staged_batch`** (`RP003`) |
+| D06 | `dim_store` | Unique key; type is Standard, Outlet or Flagship; valid opening date | KNIME (profiling), **constraints of `dw.dim_store`** |
 
-The future-date check uses the calculated number of days since opening. Negative values are classified as `FUTURE_DATE`.
+*Profiling* means that the KNIME node shows the problem but does not change the exported rows. `holiday_name` is empty for 709 dates. This is normal: they are not holidays.
 
-## 5. Sales fact table: `fact_sales`
+## 3. Quality gate of the batch
 
-### 5.1 Missing values and time parsing
+`run_dq_checks.py` first applies the rules above, then runs nine checks on the accepted rows and writes the results in `audit.dq_checks_log`.
 
-- Missing Value node: no missing values detected in the inspected dataset.
-- `time_of_day` is converted into a Date&Time field named `time_of_day_parsed`.
-- The parsing format is `HH:mm:ss`.
-- The initial dataset produced no time conversion failures.
+`non_empty_staging_sales`, `null_keys_fact_sales`, `non_positive_amounts_or_qty`, `duplicate_sale_id_in_batch`, `ri_date_key`, `ri_product_key`, `ri_store_key`, `valid_time_and_category`, `valid_quality_status`.
 
-### 5.2 Business validation
+One failed check stops the run before the warehouse. The gate can pass while the batch has rows in quarantine: this is its purpose.
 
-The `business_check` Rule Engine applies these conditions in order:
+## 4. Results on the project data
 
-```text
-$quantity$ <= 0 => "INVALID_QUANTITY"
-$quantity_decimal$ > 0 => "INVALID_QUANTITY"
-$discount_pct$ < 0 OR $discount_pct$ > 0.30 => "INVALID_DISCOUNT"
-$revenue$ <= 0 => "INVALID_REVENUE"
-$unit_price$ <= 0 => "INVALID_UNIT_PRICE"
-TRUE => "OK"
-```
+| Batch | Delivered | Accepted | To review | Rejected |
+|---|---:|---:|---:|---|
+| `day1` | 43,900 | 43,900 | 150 | 0 |
+| `day2` | 20 | 20 | 0 | 0 |
+| `day2_corrupted` | 8 | 2 | 2 | 6: S04 three times, S05 twice, S07 once |
+| `day3` | 4 | 1 | 0 | 3: S01, S04, S11 |
 
-`quantity_decimal` is calculated as:
+## 5. Not checked
 
-```text
-quantity_decimal = quantity - floor($quantity$)
-```
-
-This detects fractional quantities.
-
-### 5.3 Revenue consistency
-
-The expected revenue is calculated as:
-
-```text
-calculated_revenue = quantity * unit_price * (1 - discount_pct)
-```
-
-The absolute difference is:
-
-```text
-revenue_difference = abs(revenue - calculated_revenue)
-```
-
-The `revenue_check` rule is:
-
-```text
-$revenue_difference$ > 0.02 => "REVIEW"
-TRUE => "OK"
-```
-
-A REVIEW result flags a discrepancy for investigation. It does not automatically mean the record is invalid.
-
-### 5.4 Final quality classification
-
-The `quality_status` Rule Engine applies:
-
-```text
-$business_check$ != "OK" => "REJECT"
-$revenue_check$ = "REVIEW" => "REVIEW"
-TRUE => "PASS"
-```
-
-Business-rule failures take priority over revenue review.
-
-### 5.5 Referential integrity
-
-The workflow checks sales references against:
-- `dim_product.product_key`
-- `dim_store.store_key`
-- `dim_date.date_key`
-
-The initial dataset produced 43,900 successful date-key matches. Product-key and store-key checks were also executed and validated.
-
-The customer-key relationship is outside this component's scope.
-
-## 6. Quality status interpretation
-
-| Status | Meaning | Treatment |
-|---|---|---|
-| PASS | No implemented check identified an issue | Export to `fact_sales_pass.csv` |
-| REVIEW | Revenue discrepancy requires investigation | Preserve in `fact_sales_review.csv` |
-| REJECT | Business rule violation | Export to `rejected_records.csv` |
-
-`validated_records.csv` contains both PASS and REVIEW records. It excludes REJECT records.
-
-## 7. Validation boundaries
-
-This document does not claim that every possible data quality rule has been implemented. It documents the checks present in the workflow and the execution results that have been confirmed.
-
-In particular:
-- No customer foreign-key validation is claimed.
-- Missing holiday names are not treated as errors.
-- REVIEW records are preserved.
-- A check that was not executed is not presented as passed.
+- **Customers.** No customer file is supplied. Customer 2001 of `day3` is new to the data, but nothing says that it is wrong: the sale is accepted.
+- **Weekday names** of `dim_date`: the KNIME node exists but was not run.

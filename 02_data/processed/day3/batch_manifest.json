@@ -1,0 +1,31 @@
+{
+  "batch": "day3",
+  "run_token": "final_day3",
+  "produced_at": "2026-12-30T12:08:31+00:00",
+  "raw_sales": {
+    "file": "fact_sales_day3.csv",
+    "sha256": "2cd9fc64b258af01e2dca8ea749079096979facfb1d302c1bcb92e66660ca416"
+  },
+  "files": {
+    "fact_sales_processed.csv": {
+      "rows": 4,
+      "sha256": "9c892a72b9ad6057065cc9ad7e936b670b0e4660f27e46c701646b6b8f2dee72"
+    },
+    "validated_records.csv": {
+      "rows": 2,
+      "sha256": "820beb3d8a8943b80149613e719f8565f50b63d5a305c15bcb603513a88ec60e"
+    },
+    "fact_sales_pass.csv": {
+      "rows": 2,
+      "sha256": "820beb3d8a8943b80149613e719f8565f50b63d5a305c15bcb603513a88ec60e"
+    },
+    "fact_sales_review.csv": {
+      "rows": 0,
+      "sha256": "943bd51abc880b6b1142008de921cd25f838ab683339065776f5b1a3e8e1afa0"
+    },
+    "rejected_records.csv": {
+      "rows": 2,
+      "sha256": "3a7378908bc01ac9d4ed189ad87db69eec4ddca1ad380cbcce969f0584155a7d"
+    }
+  }
+}

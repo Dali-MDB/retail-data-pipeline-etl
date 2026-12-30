@@ -1,0 +1,15 @@
+BEGIN
+CREATE ROLE
+CREATE ROLE
+GRANT ROLE
+GRANT ROLE
+INSERT 0 1
+SET
+psql:04_database/09_access_control_demo.sql:33: NOTICE:  Verified store manager row scope and denied audit access
+DO
+RESET
+SET
+psql:04_database/09_access_control_demo.sql:45: NOTICE:  Verified analyst access across all 20 stores
+DO
+RESET
+ROLLBACK

@@ -1,51 +1,60 @@
-# PostgreSQL validation evidence
+# PostgreSQL validation
 
-Verified using PostgreSQL 17.11, the setup scripts in `04_database/`, and the command-line loader. The [database runbook](../04_database/README.md) lists the input files and commands.
+PostgreSQL 17.11, scripts of `04_database/`, separate test server, 30 December 2026. Version 16 or later is needed, because the conversion functions use `pg_input_is_valid`.
 
-## Load and quality results
+## 1. Loads
 
-| Checkpoint | Dates | Products | Stores | Sales | PASS | REVIEW | Quarantined |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Day 1 initial load | 731 | 400 | 20 | 43,900 | 43,647 | 253 | 0 |
-| Day 2 valid fixture | 731 | 400 | 20 | 43,920 | 43,667 | 253 | 0 |
-| Day 2 corrupted KNIME export | 731 | 400 | 20 | 43,922 | 43,667 | 255 | 6 |
+Database installed with `install.sql`, then four batches loaded by the Airflow DAG. Source: [airflow_database_state.txt](execution_evidence/airflow_database_state.txt) and [validation_queries.txt](execution_evidence/validation_queries.txt).
 
-The post-load checks found zero duplicate sale IDs, orphan sales, and revenue formula mismatches. All 43,922 warehouse sales had `business_check = 'OK'`. The six quarantined IDs (43921–43926) were absent from the warehouse. The quarantine held three `INVALID_QUANTITY`, two `INVALID_DISCOUNT`, and one `INVALID_REVENUE` row.
+| After | Dates | Products | Stores | Sales | `PASS` | `REVIEW` | Quarantined | Revenue |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `day1` | 731 | 400 | 20 | 43,900 | 43,750 | 150 | 0 | 2,468,739.88 |
+| `day2` | 731 | 400 | 20 | 43,920 | 43,770 | 150 | 0 | 2,470,698.68 |
+| `day2_corrupted` | 731 | 400 | 20 | 43,922 | 43,770 | 152 | 6 | 2,470,808.68 |
+| `day3` | 731 | 400 | 20 | 43,923 | 43,771 | 152 | 9 | 2,470,845.67 |
 
-| Product key | Day 1 list price | Day 2 list price |
-|---:|---:|---:|
-| 1 | 10.99 | 11.49 |
-| 2 | 34.99 | 36.99 |
-| 3 | 80.99 | 84.99 |
+Duplicate sales: 0. Orphan sales: 0. Formula mismatches: 0. The monthly, Pareto, product and store views each total 2,470,845.67, like `dw.fact_sales`.
 
-The first Day 2 run recorded three product change records. The retry applied zero sales and zero product changes, including when the sales records were reordered. Retrying Day 2 after a later price update preserved the later price. Reusing the batch name with different staged rows failed. Two concurrent submissions of the corrupted batch produced two warehouse inserts and six quarantine inserts between them.
+| Audit table | Rows | Content |
+|---|---:|---|
+| `audit.etl_run_log` | 4 | One row per load |
+| `audit.dim_change_audit` | 3 | Prices of products 1, 2 and 3, changed by `day2` |
+| `audit.rejected_records` | 9 | Six from `day2_corrupted`, three from `day3` |
+| `audit.dq_checks_log` | 36 | Nine rules for each batch, all `PASS` |
+| `audit.failed_loads` | 0 | No failure during these four loads |
 
-## Failure and rollback results
+`analytics.v_pipeline_freshness`: `HEALTHY`, `REFRESHED`, published batch `day3`.
 
-- The runnable [rollback demo](../04_database/07_transaction_rollback_demo.sql) inserted a test sale, changed a product price, and wrote the related audit rows inside a transaction. The forced product foreign-key failure restored the prior warehouse, staging, and audit state.
-- An incremental batch with a missing referenced product failed after attempting a price update. Both changes were rolled back.
-- An incomplete initial snapshot failed its count assertions. The four warehouse tables, fact staging, and batch log were empty afterward.
-- Separate loader checks rejected a duplicate sale ID within one batch, a changed payload for an existing sale ID, a missing product key, invalid quantity, unsupported quality status, and an unexpected CSV header. The before and after state matched for each failure.
+## 2. Failures and rollback
 
-The valid Day 2 database test used a fixture derived from the supplied 20 raw sales using the documented KNIME rules. The Day 1 and corrupted Day 2 sales came from the supplied KNIME exports. The raw Day 3 batch is included for reference. Its customer-key scenario is outside the foreign-key contract because the project supplies no customer dimension.
+| Case | Result | Proof |
+|---|---|---|
+| Error in the middle of a load | Sale, price, staging and audit rows all return to their previous state | [Script 07](../04_database/07_transaction_rollback_demo.sql), T47 |
+| Failure during the first load | Warehouse empty, SQLSTATE `23503` recorded outside the cancelled transaction | T29 |
+| Failure during an incremental load | State unchanged, SQLSTATE `P0001` recorded | T30 |
+| Same batch again | `replay`, 0 rows added | T04, T05 |
+| Same batch name, other rows | Refused | T32 |
+| Two loads at the same time | One waits, no duplicate | T33, T34 |
+| Staging replaced by another run | Refused | T35, T36, T36b |
 
-## Query optimization
+An unknown product in one row does not stop a batch: the row goes to quarantine with `ORPHAN_PRODUCT_KEY` (T26).
 
-The [query-plan script](../04_database/08_query_optimization.sql) refreshed planner statistics and measured a sales-by-category query for January 15, 2025, on the 43,922-row fact table. Both predicates returned the same four category totals covering 43 sales.
+## 3. Rights
 
-| Predicate | Fact-table access | Fact-table shared buffers hit | Execution time |
-|---|---|---:|---:|
-| `date_key + 0 = 20250115` | Sequential scan with 43,879 rows filtered out | 667 | 3.490 ms |
-| `date_key = 20250115` | Index scan on `fact_sales_date_idx` | 4 | 0.368 ms |
+| Role | Verified | Proof |
+|---|---|---|
+| `etl_service` | Loads through the procedures. Five direct writes refused | T39 |
+| Analyst | Sees the 20 stores | [Script 09](../04_database/09_access_control_demo.sql), T40 |
+| Store manager | Sees only the assigned stores, no audit table | Script 09, T40 |
+| Auditor | Reads the audit tables | T40 |
 
-These measurements came from one local run on PostgreSQL 17.11. The access path and buffer counts show the effect of writing the predicate against the indexed column. Execution times vary with data, hardware, and cache state.
+## 4. Query plan
 
-## Roles and audit trail
+Sales by category for 15 January 2025, from [demo_08](execution_evidence/demo_08_query_optimization.txt). Both queries return the same rows.
 
-- A login with only `etl_service` loaded Day 1 and both Day 2 batches. Direct product updates and quarantine reads were denied.
-- A store manager assigned stores 1 and 2 saw 3,531 sales and two stores. An unassigned manager saw zero. The analyst saw all 43,922 sales and 20 stores. The auditor could read the six quarantine records and could not alter the audit tables or read warehouse sales.
-- The product update trigger recorded the three batch price updates with their batch and authenticated login. A direct price change from 11.49 to 12.49 produced one additional audit row with old and new values and the authenticated actor. An update that assigned the same price added no audit row.
-- An ETL foreign-key failure rolled back the attempted batch. The failure was recorded separately with SQLSTATE `23503` and the ETL login. The warehouse count remained 43,922 and the successful run count stayed unchanged.
-- Upgrading a previously loaded database preserved all 43,922 sales, five existing run logs and three product change records. The previous audit entries retained null actor fields.
+| Condition | Access to `dw.fact_sales` | Buffers, whole query |
+|---|---|---:|
+| `date_key + 0 = 20250115` | Sequential scan | 635 |
+| `date_key = 20250115` | Index scan | 10 |
 
-Run [the access-control demo](../04_database/09_access_control_demo.sql) to verify store-manager row filtering and analyst access in a workshop database.
+Details of the tests: [tests/results.md](../tests/results.md).

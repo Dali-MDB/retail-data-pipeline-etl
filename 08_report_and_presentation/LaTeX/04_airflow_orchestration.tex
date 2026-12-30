@@ -1,24 +1,35 @@
-\section{Apache Airflow Orchestration \& Incremental Loading (Member 3)}
-The DAG \texttt{retail\_etl\_pipeline} (\texttt{05\_airflow/dags/retail\_etl\_dag.py}) runs natively in WSL2 (\texttt{Ubuntu-24.04}) and chains five sequential tasks:
-\texttt{run\_knime} $\rightarrow$ \texttt{load\_staging} $\rightarrow$ \texttt{run\_dq\_checks} $\rightarrow$ \texttt{load\_dw} $\rightarrow$ \texttt{audit\_summary}.
-Database and KNIME credentials are loaded strictly from \texttt{.env} (no hardcoded passwords), with structured per-task logs and fail-fast quality gates. After batch ingestion, the serving-layer materialized views (\texttt{analytics.mv\_*}) are created/refreshed post-load via \texttt{04\_database/05\_analytics\_views.sql} (or \texttt{REFRESH MATERIALIZED VIEW CONCURRENTLY}).
-
-\subsection{Full vs. Incremental Loading}
+\section{Loading and Orchestration}
+\subsection{Full and incremental loading}
 \begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\textwidth}{lXX}
+\centering\small
+\begin{tabularx}{\textwidth}{lYY}
 \toprule
-\textbf{Aspect} & \textbf{Full Load (\texttt{day1}, initial)} & \textbf{Incremental Load (\texttt{day2}+)} \\
+ & \textbf{Full load, \texttt{day1}} & \textbf{Incremental, next batches} \\
 \midrule
-Scope & Entire baseline snapshot (43,900 sales) & Only new/changed delta rows (+20 sales, 3 updates) \\
-Cost & Higher I/O and load duration & Low latency and minimal write amplification \\
-Idempotency & Safe initial truncate/load assertions & Input fingerprinting + PK/upsert prevents duplicates \\
-Auditability & Baseline run entry in \texttt{etl\_run\_log} & Tracks exact deltas \& SCD Type 1 price history \\
+Input & All dates, products, stores and sales & New and changed rows only \\
+Condition & Empty warehouse & Known or new keys \\
+Writes for \texttt{day2} & -- & 20 sales and 3 products, not 43,920 rows \\
+Repeated & Recognised, 0 rows added & Recognised, 0 rows added \\
+Risk & Loses the history if used every day & Late or modified files \\
 \bottomrule
 \end{tabularx}
-\caption{Comparison of Full vs. Incremental batch loading strategies.}
+\caption{Two kinds of loading.}
 \end{table}
 
-\subsection{Manual Scripts vs. Airflow Orchestration}
-Running scripts manually risks skipped steps, silent failures, and inconsistent batch parameters. Apache Airflow enforces task ordering, records structured logs per run, supports automatic retries, surfaces failures clearly in the UI, and preserves reproducible run history.
+The load inserts new rows and updates changed ones (\texttt{INSERT \ldots{} ON CONFLICT DO UPDATE}). A fingerprint of the content identifies the batch, whatever the order of its rows. The same name with another content is refused, and so is the same content with another name.
+
+A sale with a known number is a \textbf{correction} if customer, store, product and date are the same: it is updated and its old values are kept. Otherwise the number was \textbf{reused} and the row goes to quarantine. A second line with the same number in one batch is a \textbf{duplicate}.
+
+For each batch, two equalities are enforced by the database: delivered = accepted + rejected, and accepted = inserted + updated + unchanged. There is no change data capture and no watermark.
+
+\subsection{Airflow}
+\texttt{run\_knime} $\rightarrow$ \texttt{load\_staging} $\rightarrow$ \texttt{run\_dq\_checks} $\rightarrow$ \texttt{load\_dw} $\rightarrow$ \texttt{refresh\_dashboard} $\rightarrow$ \texttt{audit\_summary}
+
+\begin{itemize}
+  \item \textbf{Start:} by hand, for one batch. Nothing watches the folder.
+  \item \textbf{Failures:} two retries, one minute apart; 15 minutes at most per step; the next steps do not run.
+  \item \textbf{Trace:} each failed attempt goes to \texttt{audit.failed\_loads} with its batch, run, task, kind of error and SQLSTATE.
+  \item \textbf{Recovery:} start the batch again. What was loaded is recognised.
+\end{itemize}
+
+Running six scripts by hand works, and we keep a script for it. But a person can forget a step, load after a failed check or lose the history. Airflow removes these three risks, at the price of an installation in Linux.

@@ -17,14 +17,14 @@ LEFT JOIN dw.dim_product p USING (product_key)
 LEFT JOIN dw.dim_store s USING (store_key)
 WHERE d.date_key IS NULL OR p.product_key IS NULL OR s.store_key IS NULL;
 
--- Preserve KNIME's classification near the threshold and allow floating-point noise here.
+-- Exact: the CHECK constraints of dw.fact_sales make this impossible to break.
 SELECT count(*) AS audit_formula_mismatches
 FROM dw.fact_sales
-WHERE abs(calculated_revenue - quantity * unit_price * (1 - discount_pct)) > 0.000000001
-   OR abs(revenue_difference - abs(revenue - calculated_revenue)) > 0.000000001;
+WHERE calculated_revenue <> quantity * unit_price * (1 - discount_pct)
+   OR revenue_difference <> abs(revenue - calculated_revenue);
 
 SELECT product_key, list_price FROM dw.dim_product WHERE product_key IN (1, 2, 3) ORDER BY product_key;
 SELECT batch_name, rejection_reason, count(*) FROM audit.rejected_records GROUP BY 1, 2 ORDER BY 1, 2;
-SELECT batch_name, load_mode, accepted_rows, review_rows, sales_inserted,
-    product_rows_applied, rejected_rows, quarantine_inserted
-FROM audit.etl_run_log ORDER BY run_id;
+SELECT * FROM audit.batch_reconciliation();
+SELECT pipeline_status, publication_status, open_failures, total_dw_sales, published_sales, published_batch_name
+FROM analytics.v_pipeline_freshness;

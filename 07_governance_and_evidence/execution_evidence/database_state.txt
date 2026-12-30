@@ -1,0 +1,46 @@
+SELECT run_id, batch_name, load_mode, staged_rows, accepted_rows, review_rows, rejected_rows, sales_inserted, sales_updated, product_rows_applied FROM audit.etl_run_log ORDER BY 1;
+ run_id |   batch_name   |  load_mode  | staged_rows | accepted_rows | review_rows | rejected_rows | sales_inserted | sales_updated | product_rows_applied 
+--------+----------------+-------------+-------------+---------------+-------------+---------------+----------------+---------------+----------------------
+      1 | day1           | initial     |       43900 |         43900 |         150 |             0 |          43900 |             0 |                  400
+      2 | day2           | incremental |          20 |            20 |           0 |             0 |             20 |             0 |                    3
+      3 | day2_corrupted | incremental |           8 |             2 |           2 |             6 |              2 |             0 |                    0
+      4 | day3           | incremental |           4 |             1 |           0 |             3 |              1 |             0 |                    0
+(4 rows)
+
+SELECT batch_name, source_row, sale_id, rejection_reason FROM audit.rejected_records ORDER BY rejection_id;
+   batch_name   | source_row | sale_id |    rejection_reason    
+----------------+------------+---------+------------------------
+ day2_corrupted |          1 | 43921   | INVALID_QUANTITY
+ day2_corrupted |          2 | 43922   | INVALID_QUANTITY
+ day2_corrupted |          3 | 43923   | INVALID_QUANTITY
+ day2_corrupted |          4 | 43924   | INVALID_DISCOUNT
+ day2_corrupted |          5 | 43925   | INVALID_DISCOUNT
+ day2_corrupted |          6 | 43926   | INVALID_REVENUE
+ day3           |          1 | 43901   | SALE_ID_REUSED
+ day3           |          3 | 43931   | MISSING_OR_INVALID_KEY
+ day3           |          4 | 43932   | INVALID_QUANTITY
+(9 rows)
+
+SELECT product_key, old_values->>'list_price' AS old_price, new_values->>'list_price' AS new_price FROM audit.dim_change_audit ORDER BY 1;
+ product_key | old_price | new_price 
+-------------+-----------+-----------
+           1 | 10.99     | 11.49
+           2 | 34.99     | 36.99
+           3 | 80.99     | 84.99
+(3 rows)
+
+SELECT batch_name, count(*) AS checks, count(*) FILTER (WHERE status = 'PASS') AS passed FROM audit.dq_checks_log GROUP BY 1 ORDER BY 1;
+   batch_name   | checks | passed 
+----------------+--------+--------
+ day1           |      9 |      9
+ day2           |      9 |      9
+ day2_corrupted |      9 |      9
+ day3           |      9 |      9
+(4 rows)
+
+SELECT pipeline_status, publication_status, published_batch_name, published_sales, published_revenue, open_failures FROM analytics.v_pipeline_freshness;
+ pipeline_status | publication_status | published_batch_name | published_sales | published_revenue | open_failures 
+-----------------+--------------------+----------------------+-----------------+-------------------+---------------
+ HEALTHY         | REFRESHED          | day3                 |           43923 |        2470845.67 |             0
+(1 row)
+

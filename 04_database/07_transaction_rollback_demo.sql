@@ -1,10 +1,11 @@
 \set ON_ERROR_STOP on
 
--- Run after a successful Day 1 load. Everything in this demo is rolled back.
+-- Chapter 05: an error after several writes undoes all of them (atomicity).
+-- Run as the database owner after Day 1. Everything in this demo is rolled back.
 BEGIN;
 DO $demo$
 DECLARE
-    v_demo_sale_id constant bigint := 9000000000000000000;
+    v_demo_sale_id constant bigint := 900000000000;
     v_before_price numeric;
     v_before_facts bigint;
     v_before_runs bigint;
@@ -24,8 +25,9 @@ BEGIN
 
     -- This exception block creates a subtransaction.
     BEGIN
-        TRUNCATE staging.stg_dim_date, staging.stg_dim_product,
-            staging.stg_dim_store, staging.stg_fact_sales;
+        TRUNCATE staging.stg_batch, staging.stg_dim_date, staging.stg_dim_product,
+            staging.stg_dim_store, staging.stg_fact_sales, staging.stg_raw_sales;
+        INSERT INTO staging.stg_batch (batch_name, run_token) VALUES ('rollback-demo', 'rollback-demo');
 
         INSERT INTO staging.stg_dim_product
             (product_key, product_id, product_name, category, subcategory, brand, unit_cost, list_price)

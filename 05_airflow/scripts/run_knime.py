@@ -1,172 +1,167 @@
+"""Run the KNIME workflow on one batch, check its outputs and publish them.
+
+KNIME writes into a private folder. The files replace the previous ones only when KNIME has succeeded and
+every file respects the contract, so a failed run can never leave old or partial files that look current.
+"""
+
 import argparse
 import os
 import re
+import shutil
 import subprocess
-import sys
 import tempfile
 import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from pipeline_common import (
+    DataContractError, KNIME_OUTPUTS, KnimeError, MANIFEST_NAME, batch_name, check_header,
+    csv_header_and_rows, output_path, project_root, run_task, write_manifest,
+)
 
-def load_env(env_path: Path) -> None:
-    if not env_path.exists():
-        return
-    for line in env_path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, val = line.split("=", 1)
-        os.environ.setdefault(key.strip(), val.strip().strip('"').strip("'"))
+# String Configuration node of the workflow -> what its path variable points to.
+INPUT_NODES = {"179": "sales", "182": "dim_date", "185": "dim_product", "186": "dim_store"}
+OUTPUT_NODES = {
+    "188": "fact_sales_processed.csv", "191": "rejected_records.csv", "193": "validated_records.csv",
+    "195": "fact_sales_review.csv", "197": "fact_sales_pass.csv", "200": "dim_date_processed.csv",
+    "203": "dim_product_processed.csv", "206": "dim_store_processed.csv",
+}
 
 
-def to_win_path(linux_path: Path) -> str:
-    return subprocess.check_output(["wslpath", "-w", str(linux_path)], text=True).strip()
+def to_win_path(path: Path) -> str:
+    """Return the Windows form of a path. Under WSL, KNIME still needs Windows paths."""
+    if os.name == "nt":
+        return str(path)
+    return subprocess.check_output(["wslpath", "-w", str(path)], text=True).strip()
 
 
 def resolve_input_csv(raw_dir: Path, fallback_dir: Path, candidates: tuple[str, ...]) -> Path:
     """Return the first matching CSV in raw_dir, falling back to fallback_dir."""
-    search_dirs = (raw_dir,) if raw_dir == fallback_dir else (raw_dir, fallback_dir)
-    for directory in search_dirs:
+    for directory in dict.fromkeys((raw_dir, fallback_dir)):
         for name in candidates:
-            candidate = directory / name
-            if candidate.exists():
-                return candidate
-    raise FileNotFoundError(
-        f"None of {candidates} found in {raw_dir}"
-        + (f" or {fallback_dir}" if fallback_dir != raw_dir else "")
-    )
+            if (directory / name).exists():
+                return directory / name
+    raise FileNotFoundError(f"None of {candidates} found in {raw_dir} or {fallback_dir}")
 
 
-def patch_knwf(
-    src_knwf: Path,
-    dst_knwf: Path,
-    node_paths: dict[str, str],
-    win_raw_dir: str,
-    win_out_dir: str,
-) -> int:
-    patched = 0
-    hardcoded_base = r"C:\Users\hp\knime-workspace\Workshop02_Data_Preparation_Quality"
-
-    with zipfile.ZipFile(src_knwf, "r") as zin, zipfile.ZipFile(dst_knwf, "w", zipfile.ZIP_DEFLATED) as zout:
+def patch_knwf(src_knwf: Path, dst_knwf: Path, node_paths: dict[str, str]) -> None:
+    """Copy the workflow with the paths of this machine in its twelve String Configuration nodes."""
+    pattern = re.compile(r'(<entry\s+key="string"\s+type="xstring"\s+value=")[^"]*(")')
+    patched = []
+    with zipfile.ZipFile(src_knwf) as zin, zipfile.ZipFile(dst_knwf, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             data = zin.read(item.filename)
-            if item.filename.endswith("settings.xml"):
-                text = data.decode("utf-8")
-                modified = False
-
-                for node_id, win_path in node_paths.items():
-                    if f"(#{node_id})/settings.xml" in item.filename:
-                        safe_val = escape(win_path, {'"': "&quot;"})
-                        new_text, count = re.subn(
-                            r'(<entry\s+key="string"\s+type="xstring"\s+value=")[^"]*(")',
-                            lambda m: f"{m.group(1)}{safe_val}{m.group(2)}",
-                            text,
-                            count=1,
-                        )
-                        if count == 1:
-                            text = new_text
-                            patched += 1
-                            modified = True
-                        break
-
-                if hardcoded_base in text:
-                    specific_replacements = {
-                        f"{hardcoded_base}\\raw_data\\fact_sales.csv": node_paths["179"],
-                        f"{hardcoded_base}\\raw_data\\dim_date.csv": node_paths["182"],
-                        f"{hardcoded_base}\\raw_data\\dim_product.csv": node_paths["185"],
-                        f"{hardcoded_base}\\raw_data\\dim_store.csv": node_paths["186"],
-                        f"{hardcoded_base}\\output\\rejected_records.csv": node_paths["191"],
-                    }
-                    for old_path, new_path in specific_replacements.items():
-                        text = text.replace(old_path, new_path)
-                    text = text.replace(f"{hardcoded_base}\\raw_data", win_raw_dir)
-                    text = text.replace(f"{hardcoded_base}\\output", win_out_dir)
-                    modified = True
-
-                if modified:
+            node = re.search(r"/String Configuration \(#(\d+)\)/settings\.xml$", item.filename)
+            if node and node.group(1) in node_paths:
+                value = escape(node_paths[node.group(1)], {'"': "&quot;"})
+                text, count = pattern.subn(lambda m: m.group(1) + value + m.group(2), data.decode("utf-8"), count=1)
+                if count == 1:
+                    patched.append(node.group(1))
                     data = text.encode("utf-8")
-
             zout.writestr(item, data)
-    return patched
+    if sorted(patched) != sorted(node_paths):
+        missing = sorted(set(node_paths) - set(patched))
+        raise KnimeError(f"The workflow changed: path node(s) {missing} not found. Update INPUT_NODES and OUTPUT_NODES.")
+
+
+def check_outputs(folder: Path, raw_sales: Path) -> dict[str, int]:
+    """Check headers and row counts of the eight files that KNIME has just written."""
+    rows = {}
+    for name, expected in KNIME_OUTPUTS.items():
+        path = folder / name
+        if not path.exists():
+            raise KnimeError(f"KNIME did not write {name}")
+        columns, rows[name] = csv_header_and_rows(path)
+        check_header(path, columns, expected)
+    _, delivered = csv_header_and_rows(raw_sales)
+    for total, *parts in (
+        ("fact_sales_processed.csv", "validated_records.csv", "rejected_records.csv"),
+        ("validated_records.csv", "fact_sales_pass.csv", "fact_sales_review.csv"),
+    ):
+        if rows[total] != sum(rows[part] for part in parts):
+            raise DataContractError(f"{total} has {rows[total]} rows, but {parts} hold {[rows[part] for part in parts]}")
+    if rows["fact_sales_processed.csv"] != delivered:
+        raise DataContractError(f"KNIME read {rows['fact_sales_processed.csv']} of the {delivered} delivered sales")
+    return rows
+
+
+def run_batch(batch: str, export: Path | None = None) -> None:
+    root = project_root()
+    raw_dir, day1_dir = root / "02_data" / "raw" / batch, root / "02_data" / "raw" / "day1"
+
+    # Sales never fall back to Day 1: a missing file must stop the run.
+    inputs = {
+        "sales": resolve_input_csv(raw_dir, raw_dir, (f"fact_sales_{batch}.csv", "fact_sales.csv")),
+        "dim_date": resolve_input_csv(raw_dir, day1_dir, ("dim_date.csv",)),
+        "dim_product": resolve_input_csv(raw_dir, day1_dir, ("dim_product_updates.csv", "dim_product.csv")),
+        "dim_store": resolve_input_csv(raw_dir, day1_dir, ("dim_store.csv",)),
+    }
+    workflow = root / "03_knime" / "retail_data_prep.knwf"
+    if export:
+        folder = root / "02_data" / "processed" / batch
+        patch_knwf(workflow, export, {
+            **{node: to_win_path(inputs[name]) for node, name in INPUT_NODES.items()},
+            **{node: to_win_path(folder / f"gui_{name}") for node, name in OUTPUT_NODES.items()},
+        })
+        print(f"Workflow with the paths of this machine: {export}")
+        return
+
+    knime_bin = os.environ.get("KNIME_BIN")
+    if not knime_bin:
+        raise KnimeError("KNIME_BIN is not set. Add the path of the KNIME executable to .env.")
+
+    # From here on, the previous outputs are no longer valid for this batch.
+    manifest = output_path(root, batch, MANIFEST_NAME)
+    manifest.unlink(missing_ok=True)
+
+    work_dir = Path(tempfile.mkdtemp(prefix=f".knime_{batch}_", dir=root / "02_data"))
+    try:
+        out_dir = work_dir / "out"
+        out_dir.mkdir()
+        workflow_copy = work_dir / "workflow.knwf"
+        patch_knwf(workflow, workflow_copy, {
+            **{node: to_win_path(inputs[name]) for node, name in INPUT_NODES.items()},
+            **{node: to_win_path(out_dir / name) for node, name in OUTPUT_NODES.items()},
+        })
+        print(f"Set the {len(INPUT_NODES) + len(OUTPUT_NODES)} path variables of the workflow.")
+        result = subprocess.run(
+            [
+                knime_bin, "-nosplash", "--launcher.suppressErrors",
+                "-application", "com.nodepit.batch.application.NodePitBatchExecutor",
+                "-data", to_win_path(work_dir / "workspace"), "-r", "--no-save", to_win_path(workflow_copy),
+            ],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
+        )
+        print(result.stdout)
+        print(f"KNIME exit code: {result.returncode}")
+        if result.returncode != 0:
+            raise KnimeError(f"KNIME stopped with exit code {result.returncode}")
+
+        rows = check_outputs(out_dir, inputs["sales"])
+        # KNIME needs its four inputs. A dimension borrowed from Day 1 is only context for the workflow:
+        # publishing it would overwrite newer prices with the Day 1 values.
+        for name in ("dim_date", "dim_product", "dim_store"):
+            if inputs[name].parent != raw_dir:
+                rows.pop(f"{name}_processed.csv")
+                output_path(root, batch, f"{name}_processed.csv").unlink(missing_ok=True)
+                print(f"Not published: {name}_processed.csv (no such file in batch '{batch}')")
+        for name in rows:
+            target = output_path(root, batch, name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(out_dir / name, target)
+        write_manifest(root, batch, inputs["sales"], rows)
+        print("Published: " + ", ".join(f"{name}={count}" for name, count in rows.items()))
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run KNIME workflow via NodePit Batch with dynamic paths.")
-    parser.add_argument("--batch", default="day1", help="Input batch folder under 02_data/raw/ (e.g., day1, day2)")
-    parser.add_argument("--out-dir", default=None, help="Output folder under 02_data/processed/ (defaults to --batch)")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--batch", required=True, type=batch_name, help="Batch folder under 02_data/raw/, for example day1")
+    parser.add_argument("--export-workflow", type=Path, metavar="FILE",
+                        help="Do not run KNIME: write a copy of the workflow with local paths, to open in the KNIME window")
     args = parser.parse_args()
-
-    repo_root = Path(__file__).resolve().parents[2]
-    load_env(repo_root / ".env")
-
-    project_root = Path(os.environ.get("PROJECT_ROOT", repo_root))
-    knime_bin = os.environ["KNIME_BIN"]
-    out_name = args.out_dir or args.batch
-
-    raw_dir = project_root / "02_data" / "raw" / args.batch
-    fallback_dir = project_root / "02_data" / "raw" / "day1"
-    out_dir = project_root / "02_data" / "processed" / out_name
-    quarantine_dir = out_dir if args.out_dir else (project_root / "02_data" / "quarantine")
-    ws_dir = project_root / "03_knime" / "tmp_ws"
-    src_knwf = project_root / "03_knime" / "retail_data_prep.knwf"
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    quarantine_dir.mkdir(parents=True, exist_ok=True)
-    ws_dir.mkdir(parents=True, exist_ok=True)
-
-    fact_sales_csv = resolve_input_csv(raw_dir, fallback_dir, (f"fact_sales_{args.batch}.csv", "fact_sales.csv"))
-    dim_date_csv = resolve_input_csv(raw_dir, fallback_dir, ("dim_date.csv",))
-    dim_product_csv = resolve_input_csv(raw_dir, fallback_dir, ("dim_product_updates.csv", "dim_product.csv"))
-    dim_store_csv = resolve_input_csv(raw_dir, fallback_dir, ("dim_store.csv",))
-
-    win_raw_dir = to_win_path(raw_dir)
-    win_out_dir = to_win_path(out_dir)
-
-    node_paths = {
-        "179": to_win_path(fact_sales_csv),
-        "182": to_win_path(dim_date_csv),
-        "185": to_win_path(dim_product_csv),
-        "186": to_win_path(dim_store_csv),
-        "188": to_win_path(out_dir / "fact_sales_processed.csv"),
-        "191": to_win_path(quarantine_dir / "rejected_records.csv"),
-        "193": to_win_path(out_dir / "validated_records.csv"),
-        "195": to_win_path(out_dir / "fact_sales_review.csv"),
-        "197": to_win_path(out_dir / "fact_sales_pass.csv"),
-        "200": to_win_path(out_dir / "dim_date_processed.csv"),
-        "203": to_win_path(out_dir / "dim_product_processed.csv"),
-        "206": to_win_path(out_dir / "dim_store_processed.csv"),
-    }
-
-    with tempfile.NamedTemporaryFile(suffix=".knwf", dir=project_root / "03_knime", delete=False) as tmp:
-        tmp_knwf = Path(tmp.name)
-
-    try:
-        patched = patch_knwf(src_knwf, tmp_knwf, node_paths, win_raw_dir, win_out_dir)
-        print(f"Patched {patched}/12 String Configuration nodes + hardcoded fallback paths.")
-
-        cmd = [
-            knime_bin,
-            "-nosplash",
-            "--launcher.suppressErrors",
-            "-application", "com.nodepit.batch.application.NodePitBatchExecutor",
-            "-data", to_win_path(ws_dir),
-            "-r",
-            "--no-save",
-            to_win_path(tmp_knwf),
-        ]
-
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        if result.stdout:
-            print(result.stdout)
-        if result.stderr:
-            print(result.stderr, file=sys.stderr)
-
-        print(f"KNIME Exit code: {result.returncode}")
-        sys.exit(result.returncode)
-    finally:
-        if tmp_knwf.exists():
-            tmp_knwf.unlink()
+    run_task("run_knime", args.batch, lambda: run_batch(args.batch, args.export_workflow))
 
 
 if __name__ == "__main__":

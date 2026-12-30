@@ -1,13 +1,26 @@
-﻿# Ignore environment files, Airflow logs, Python cache, and temporary files
+# Settings and secrets of this machine
 .env
+05_airflow/airflow.cfg
+05_airflow/simple_auth_manager_passwords.json.generated
+
+# Files that Airflow, KNIME and Python generate
+05_airflow/airflow.db*
+03_knime/tmp_ws/
+02_data/.knime_*/
 __pycache__/
 *.pyc
 logs/
 *.log
+knime_out.txt
+
+# Local environments and downloaded packages
+venv/
+.venv-wsl/
+wheels/
+wheels-linux/
 
 README_LOCAL.md
 
-
-venv/
-
-.venv-wsl/
+# Backups
+*.bak
+*.bak_*

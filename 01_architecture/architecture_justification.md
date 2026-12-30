@@ -1,75 +1,80 @@
-﻿# Architecture Justification — Reliable Retail Data Pipeline (Workshop #02)
+# Architecture and choices
 
-## 1. Executive Summary
+![Architecture](architecture_diagram.png)
 
-This architecture upgrades Workshop #01's static Retail Sales & Product Profitability Analytics SQL scripts into an **automated, governed, ACID-compliant, and auditable end-to-end data pipeline**.
+## 1. From Workshop #01 to Workshop #02
 
-**End-to-End Pipeline Flow:**
-```text
-02_data/raw/ (day1, day2, day3 CSV batches)
-  ──▶ KNIME Analytics Platform (Visual Cleaning, DQ Rules, Quarantine Split)
-  ──▶ 02_data/processed/ & 02_data/quarantine/rejected_records.csv
-  ──▶ Apache Airflow (Local Native Orchestrator — WSL2 Ubuntu 24.04)
-  ──▶ PostgreSQL 17/18 4-Schema Warehouse (staging ──▶ dw ──▶ analytics + audit)
-  ──▶ Power BI Desktop (Enhanced Analytics + Data Governance & Freshness Page)
-```
-
----
-
-## 2. Course-Aligned Architectural Decisions
-
-| Course Module | Concept Applied | Implementation in This Project |
+| | Workshop #01 | Workshop #02 |
 |---|---|---|
-| **[08] Modern Integration** | Physical Integration (RDW) & Batch Ingestion | Centralized PostgreSQL star-schema warehouse (`retail_dw`) chosen over Linked DBs/Federation for fast OLAP queries (<1 ms indexed scans) and reproducible historical state. |
-| **[07] Collection to Storage** | Relational + JSONB Hybrid Storage | Strongly typed star-schema tables in `dw.*` paired with `jsonb` columns in `audit.rejected_records` (`payload`) and `audit.dim_change_audit` (`old_values`, `new_values`) for flexible schema-evolution and full audit provenance. |
-| **[06] Data Quality & Governance** | Layered DQ, Custom Domains, CHECKs, Triggers, RBAC & RLS | `dw.positive_amount` domain, multi-column `CHECK` constraints on `dw.fact_sales` and `dw.dim_*`, `AFTER UPDATE` audit trigger on `dw.dim_product`, least-privilege RBAC roles (`etl_service`, `bi_analyst`, `store_manager`, `auditor`), and Row-Level Security (RLS) on `dw.dim_store` and `dw.fact_sales`. |
-| **[05] Data Wrangling with PL/pgSQL** | Stored Procedures, Triggers, Set-Based Ops, Exception Handling | Set-based procedure `dw.load_staged_batch(text, boolean)` performing idempotent SCD Type 1 updates and transactional fact inserts with input fingerprinting and structured exception handling. |
-| **[05] Concurrent Access & Transactions** | ACID Properties, Atomicity, Recovery & Rollback | Explicit transaction boundaries per batch load, `audit.record_failed_load(...)` for out-of-band failure recording, and runnable rollback proof in `04_database/07_transaction_rollback_demo.sql`. |
+| Data | One static set of CSV files | Batches: one full load, then new and changed rows |
+| Preparation | SQL scripts run by hand | KNIME workflow, repeated for each batch |
+| Quality | Not visible | `PASS`, `REVIEW`, `REJECT`; quarantine with a reason |
+| Execution | Manual | Airflow: order, retries, timeouts, history |
+| Traceability | None | Audit tables, change history, failure log |
+| Dashboard | Static files | PostgreSQL views, governance page |
 
----
+The dataset is the same retail star: 731 dates, 400 products, 20 stores, 43,900 sales.
 
-## 3. Why a Relational Data Warehouse (PostgreSQL) Over Alternatives?
+## 2. Who does what
 
-Following the course **Architecture Decision Framework**, we evaluated four architectural patterns against our actual workload (~44,000 sales rows, 3 dimensions, daily batch cadence, 4-person student team, local deployment):
+| Component | Responsibility | Not its responsibility |
+|---|---|---|
+| **KNIME** | Profiling, cleaning, type conversion, rules on the values of one row, provisional status | Comparing with data already loaded |
+| **Airflow** | Order of the steps, parameters, retries, timeouts, history | Transforming data; database consistency |
+| **PostgreSQL** | Final validation, exact amounts, transactions, history, privileges, calculations for the dashboard | Reading raw files |
+| **Power BI** | Display and exploration | Business rules: they are in SQL |
 
-| Criterion | Linked DBs / Federation | **PostgreSQL RDW + JSONB (Chosen)** | Data Lakehouse (Delta/Iceberg) | Data Mesh / Fabric |
-|---|---|---|---|---|
-| **Query Latency (OLAP)** | High (network joins) | **Sub-millisecond indexed scans** (`0.368 ms` on `fact_sales_date_idx`) | Moderate (cold start / JVM overhead) | Variable (federated) |
-| **ACID & Integrity** | Weak across sources | **Native PK/FK/CHECK/DOMAIN + transactions** | Good (file-level ACID) | Hard to enforce globally |
-| **Semi-Structured Audit Data** | Limited | **Native `JSONB` payloads** | Strong (Parquet/JSON) | Domain-dependent |
-| **Governance (RBAC / RLS)** | Fragmented | **Built-in roles, `SECURITY DEFINER`, RLS** | Requires catalog/engine layer | Complex federated IAM |
-| **Operational Complexity** | Low setup, fragile runtime | **Low — single local instance** | High (Spark/MinIO/catalog) | Very High (org-scale) |
-| **Fit for <100K-Row Prototype** | Poor for historical analytics | **Optimal — right-sized** | Over-engineered | Severely over-engineered |
+KNIME and SQL overlap on purpose for the row rules. KNIME shows them to the analyst and rejects early. PostgreSQL applies them again because it is the last gate, it computes in exact decimals, and it alone knows the existing keys. In `day2`, 8 of the 20 valid sales use a product that is not in the batch file: a key check in KNIME would reject them.
 
-**Verdict:** For a sub-100K-row analytical workload requiring strong transactional integrity, auditability, and sub-second BI refreshes, a centralized PostgreSQL RDW with hybrid `JSONB` audit storage provides the best balance of rigor, performance, and simplicity.
+## 3. States of the data
 
----
+| State | Place | Guarantee |
+|---|---|---|
+| Raw | `02_data/raw/<batch>` | Never modified |
+| Processed | `02_data/processed/<batch>`, `02_data/quarantine/<batch>` | Expected files and headers, fingerprint of each file |
+| Staged | `staging` | Text columns, so that a bad value can be kept and explained. One batch at a time, with its owner |
+| Validated | `dw` | Types, keys, foreign keys, exact `CHECK` constraints |
+| Analysis-ready | `analytics` | Four materialized views refreshed together |
+| Governance | `audit` | Runs, checks, quarantine, changes, failures, refreshes |
 
-## 4. Alignment with the Medallion Architecture
+This is the bronze, silver and gold idea, with an audit schema beside it.
 
-Our 4-schema PostgreSQL warehouse maps cleanly to the Medallion pattern:
+## 4. Why PostgreSQL
 
-- **Bronze (`02_data/raw/` & `staging.*`)** — Raw CSV batches and untyped/lightly-typed staging tables (`stg_fact_sales` stores `text` columns so malformed rows can be inspected and quarantined rather than crashing ingestion).
-- **Silver (`02_data/processed/`, `02_data/quarantine/` & `dw.*`)** — Cleaned, standardized, validated data conforming to custom domains, foreign keys, `CHECK` constraints, and SCD Type 1 updates, with failed records isolated in `audit.rejected_records`.
-- **Gold (`analytics.*`)** — Pre-aggregated, refreshable materialized views (`mv_monthly_summary`, `mv_pareto_products`, `mv_product_health_score`, `mv_store_health_score`) and live governance views (`v_data_quality_summary`, `v_pipeline_freshness`, `v_rejected_records_detail`) powering Power BI.
-- **Governance Plane (`audit.*`)** — Cross-cutting observability tables (`etl_run_log`, `dq_checks_log`, `rejected_records`, `dim_change_audit`, `failed_loads`, `store_manager_store`).
+The workload is about 44,000 sales, three dimensions, small batches, one machine and a student team.
 
----
+| Need | PostgreSQL | Lakehouse (Delta, Iceberg) | Federation of sources |
+|---|---|---|---|
+| Atomic load of several tables | Native transaction | Usually one table at a time | Hard |
+| Keys and foreign keys enforced | Yes | Generally not | No |
+| Rejected rows of any shape | `jsonb` | Yes | Limited |
+| Row-level security | Yes | Depends on the engine | Depends on the source |
+| Work to install | One server | Engine, storage, catalogue | Low, but slow queries |
 
-## 5. Tool Selection Rationale
+A lakehouse becomes interesting with much larger volumes or many formats. Here it would add tools without a benefit.
 
-1. **KNIME Analytics Platform (Visual Data Prep & DQ Gate):** Enables non-destructive visual profiling, whitespace/case standardization, date/time parsing, rule-based routing (`PASS` / `REVIEW` / `REJECT`), and reproducible headless execution via Flow Variables and Batch Executor CLI.
-2. **Apache Airflow (Local Native Orchestrator):** Replaces fragile manual script execution with a versioned DAG (`retail_etl_pipeline`), explicit task dependencies, retry policies, failure callbacks, and observable run history.
-3. **PostgreSQL 17/18 (Storage, Governance & Compute):** Combines ACID reliability, declarative constraints, PL/pgSQL set-based procedures, `JSONB` auditability, RBAC/RLS, and window-function materialized views in a single open-source engine.
-4. **Power BI Desktop (Consumption Layer):** Connects strictly to the `analytics` schema using the least-privilege `bi_analyst` role, offloading heavy rolling/Pareto/ranking calculations to PostgreSQL materialized views and surfacing live pipeline health.
+## 5. Other choices
 
----
+| Need | Chosen | Alternative | Reason |
+|---|---|---|---|
+| Preparation | KNIME | Python (pandas) | Each rule is visible, useful for profiling. Python is easier to test and to compare between versions |
+| Transformation in the database | SQL and PL/pgSQL | dbt | Good for a larger model. Here, one more tool for seven views |
+| Orchestration | Airflow | Windows Task Scheduler, cron | No dependencies, no retry of one step, no history |
+| Loading | Delta files | Full reload | Keeps the history and touches only what changed |
+| Loading | Delta files | Change data capture | The sources are files: there is no log to read |
+| Products | SCD type 1 with an audit of old values | SCD type 2 | The files give no validity dates. Consequence: the profit of past sales uses the current cost |
+| Dashboard | Import mode | DirectQuery | Fast pages and small data. Consequence: Power BI has its own refresh |
 
-## 6. Key Verified Evidence
+## 6. Transactions and failures
 
-- **Batches:** `day1` (initial: 731 dates, 400 products, 20 stores, 43,900 sales — 43,647 `PASS`, 253 `REVIEW`, 0 `REJECT`) + `day2` (incremental: +20 valid sales → **43,920 total sales**; corrupted test run adds 2 `REVIEW` sales and quarantines 6 `REJECT` rows → 43,922 sales in full test matrix).
-- **SCD Type 1 Audit (`audit.dim_change_audit`):** 3 tracked product price updates (`product_key=1`: `10.99 → 11.49`, `product_key=2`: `34.99 → 36.99`, `product_key=3`: `80.99 → 84.99`).
-- **Query Optimization (`04_database/08_query_optimization.sql`):** Sargable predicate `date_key = 20250115` achieved an Index Scan (`4` shared buffers, `0.368 ms`–`0.609 ms`) versus a non-sargable `date_key + 0 = 20250115` Sequential Scan (`666`–`667` buffers, `3.490 ms`–`16.515 ms`).
-- **Atomicity & RBAC:** Verified via `04_database/07_transaction_rollback_demo.sql` and `04_database/09_access_control_demo.sql`.
+The run is **not** one big transaction. Each step has its own, and the load of the warehouse is all or nothing. A run token links the files, the staging rows, the quality results and the load, so a step never works on the rows of another run.
 
-*(See [`architecture_diagram.png`](architecture_diagram.png) for the visual end-to-end architecture diagram.)*
+After a failure, start the batch again. Details: [transactions, concurrency and recovery](../04_database/CONCURRENCY_AND_RECOVERY.md).
+
+## 7. Limits
+
+- One staging area: batches run one after the other.
+- Runs are started by hand.
+- No customer file, no basket number, no date of issue in the files.
+- Logical backups only. For a production system, WAL archiving would reduce the possible loss.
+- Prototype on one machine: no high availability.

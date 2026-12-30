@@ -1,128 +1,95 @@
-# Presentation & Live Demo Runbook (Member 3 — Airflow & Integration)
+# Demonstration runbook
 
-For the cleanest presentation, run a **fresh reset + single pass of `day1` and `day2` beforehand**, verify the numbers and fallback logs, and then use the live session for **clean inspection, one idempotent replay, and fast SQL governance demos**.
+Ten minutes. The slow part, `day1`, is loaded the day before. Commands are for PowerShell, from the project folder.
 
----
+## The day before
 
-## 1. Why Pre-Reset Before the Presentation
-
-- **Clean audit log:** Multiple practice runs leave extra replay rows in `audit.etl_run_log` and `audit.dq_checks_log`. A fresh reset gives exactly **2** runs (`day1` initial + `day2` incremental) and **16** DQ check rows (`8` `PASS` each).
-- **Predictable timing:** Each full `airflow dags test` (WSL2 → Windows KNIME → PostgreSQL) takes ~1.5–2 minutes. Running both cold on stage burns 3–4 minutes and increases exposure to transient WSL2/KNIME delays.
-- **Live proof without risk:** You still prove live execution during the presentation via an idempotent replay and fast PostgreSQL demos.
-
----
-
-## 2. Pre-Demo Reset & Clean Baseline (Run Before Presentation)
-
-### Step A — Reset `retail_dw` and Re-apply Schemas & RBAC (Windows PowerShell)
-
-> Close any open `psql` / Power BI / pgAdmin connections to `retail_dw` first if `dropdb` reports active sessions.
+**1. A clean database.** Nothing is deleted. If `retail_dw` exists, rename it first (close Power BI and other connections):
 
 ```powershell
-# From repo root: D:\projects\python\data_engineering\retail-data-pipeline-etl
-$env:PGHOST = "127.0.0.1"
-$env:PGPORT = "5432"
-$env:PGUSER = "postgres"
-$env:PGDATABASE = "postgres"
-
-dropdb --if-exists retail_dw
+$env:PGHOST = "localhost"; $env:PGPORT = "5432"; $env:PGUSER = "postgres"
+psql -X -d postgres -c "ALTER DATABASE retail_dw RENAME TO retail_dw_before_demo"
 createdb retail_dw
-
-$env:PGDATABASE = "retail_dw"
-Get-ChildItem 04_database/0[0-4]_*.sql | Sort-Object Name | ForEach-Object {
-    psql -X -v ON_ERROR_STOP=1 -f $_.FullName
-    if ($LASTEXITCODE -ne 0) { throw "Failed in $($_.Name)" }
-}
-psql -X -v ON_ERROR_STOP=1 -f 04_database/06_rbac_and_rls.sql
+psql -X -v ON_ERROR_STOP=1 -d retail_dw -f 04_database/install.sql
 ```
 
-*(Note: `05_analytics_views.sql` populates materialized views from `dw.*`, so apply it **after** loading `day1` and `day2` below, or re-run `05_analytics_views.sql` / `REFRESH MATERIALIZED VIEW CONCURRENTLY` after loading.)*
+Create the login `etl_loader` if the server does not have it ([README](../README.md#install)).
 
-### Step B — Run `day1` Once and `day2` Once in WSL2 (`Ubuntu-24.04`)
+**2. The first two batches.** With Airflow, in WSL2, terminal prepared as in the [guide](README.md#install):
 
 ```bash
-cd /mnt/d/projects/python/data_engineering/retail-data-pipeline-etl
-
-source ~/.venvs/retail-etl/bin/activate
-set -a
-source .env
-set +a
-
-export AIRFLOW_HOME=/mnt/d/projects/python/data_engineering/retail-data-pipeline-etl/05_airflow
-export AIRFLOW__CORE__DAGS_FOLDER=/mnt/d/projects/python/data_engineering/retail-data-pipeline-etl/05_airflow/dags
-export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="sqlite:////mnt/d/projects/python/data_engineering/retail-data-pipeline-etl/05_airflow/airflow.db"
-export AIRFLOW__CORE__LOAD_EXAMPLES=False
-export PATH="$(dirname "$(which python)"):$PATH"
-
-airflow dags reserialize
-
-# 1. Single clean Day 1 initial run (~1.5–2 min)
-airflow dags test retail_etl_pipeline 2026-01-02 | tee /tmp/demo_day1_run.log
-
-# 2. Single clean Day 2 incremental run (~1.5–2 min)
-airflow dags test retail_etl_pipeline 2026-01-03 --conf '{"batch": "day2"}' | tee /tmp/demo_day2_run.log
+airflow dags test retail_etl_pipeline 2026-01-02 --conf '{"batch": "day1"}'
+airflow dags test retail_etl_pipeline 2026-01-03 --conf '{"batch": "day2"}'
 ```
 
-### Step C — Build / Refresh Analytics Views & Save Fallback Verification Output (Windows PowerShell)
+Or without Airflow:
 
 ```powershell
-$env:PGHOST = "127.0.0.1"
-$env:PGPORT = "5432"
-$env:PGUSER = "postgres"
-$env:PGDATABASE = "retail_dw"
-
-# Create/refresh analytics.mv_* and analytics.v_* after day1 + day2 are loaded
-psql -X -v ON_ERROR_STOP=1 -f 04_database/05_analytics_views.sql
-
-# Verify warehouse & audit state (and save fallback log)
-psql -X -v ON_ERROR_STOP=1 -f 04_database/validation_queries.sql | Tee-Object -FilePath $env:TEMP\demo_validation_snapshot.txt
+python 05_airflow/scripts/run_without_airflow.py --batch day1
+python 05_airflow/scripts/run_without_airflow.py --batch day2
 ```
 
-### Expected Clean Baseline Counts
+**3. Check.**
 
-| Check | Expected Value |
+| Check | Expected |
 |---|---|
-| `dw.dim_date` / `dw.dim_product` / `dw.dim_store` | `731` / `400` / `20` |
-| `dw.fact_sales` | `43,920` (`43,667` `PASS`, `253` `REVIEW`, `0` duplicates, `0` orphans) |
-| `dw.dim_product` (`product_key` `1, 2, 3`) | `11.49`, `36.99`, `84.99` |
-| `audit.dim_change_audit` | `3` rows (`day2` Type 1 price updates) |
-| `audit.etl_run_log` | `2` rows (`day1` initial: `43,900` inserted; `day2` incremental: `20` inserted, `3` products) |
-| `audit.dq_checks_log` | `16` rows (`day1`: `8` `PASS`; `day2`: `8` `PASS`) |
-| `analytics.v_pipeline_freshness` | `latest_batch_name = 'day2'`, `pipeline_status = 'HEALTHY'` |
+| Dates, products, stores | 731, 400, 20 |
+| Sales | 43,920, of which 150 to review |
+| Revenue | 2,470,698.68 |
+| Prices of products 1, 2, 3 | 11.49, 36.99, 84.99 |
+| `audit.etl_run_log` | 2 rows: `initial`, `incremental` |
+| `audit.dq_checks_log` | 18 rows, all `PASS` |
+| `analytics.v_pipeline_freshness` | `HEALTHY`, `REFRESHED`, `day2` |
 
----
+**4. Power BI.** Open the report, click **Refresh**, save.
 
-## 3. Live Presentation Flow
+## Live
 
-1. **Show the Clean Warehouse, Audit & Serving Layer First**
-   ```powershell
-   psql -X -f 04_database/validation_queries.sql
-   psql -X -c "SELECT * FROM analytics.v_pipeline_freshness;"
-   psql -X -c "SELECT batch_name, last_load_mode, total_runs, total_sales_inserted, dq_checks_total, dq_checks_passed, dq_gate_status FROM analytics.v_data_quality_summary;"
-   ```
-   *(Optional quick preview of `analytics.mv_monthly_summary`, `analytics.mv_pareto_products`, `analytics.mv_product_health_score`, `analytics.mv_store_health_score`.)*
+| Min | Show | Command |
+|---|---|---|
+| 0–1 | Architecture diagram: who does what | `01_architecture/architecture_diagram.png` |
+| 1–2 | KNIME workflow: rules, three outputs | KNIME, or the screenshots |
+| 2–4 | Faulty batch: 8 rows, 2 loaded, 6 in quarantine | Command 1 |
+| 4–5 | Same batch again: `replay`, 0 rows added | Command 1 again |
+| 5–6 | An error in the middle of a load leaves nothing | Command 2 |
+| 6–7 | Index, buffers, same result | Command 3 |
+| 7–8 | Two sessions: lost update, dirty read, deadlock | Command 4 |
+| 8–10 | Dashboard: refresh, quarantine page, status | Power BI |
 
-2. **Run One Live Idempotent Replay (Proves Live Airflow + KNIME + Postgres Execution)**
-   In WSL2 (`Ubuntu-24.04` with the environment from Step B already exported):
-   ```bash
-   airflow dags test retail_etl_pipeline 2026-01-03 --conf '{"batch": "day2"}'
-   ```
-   Then re-run in PowerShell to show `sales_inserted = 0` and `dw.fact_sales` still at `43,920`:
-   ```powershell
-   psql -X -c "SELECT run_id, batch_name, load_mode, product_rows_applied, sales_inserted, loaded_at FROM audit.etl_run_log ORDER BY run_id;"
-   ```
+Command 1, with Airflow (`--conf '{"batch": "day2_corrupted"}'`) or without:
 
-3. **Run Fast Governance & Performance SQL Demos (< 1 second each)**
-   ```powershell
-   psql -X -v ON_ERROR_STOP=1 -f 04_database/07_transaction_rollback_demo.sql
-   psql -X -v ON_ERROR_STOP=1 -f 04_database/08_query_optimization.sql
-   psql -X -v ON_ERROR_STOP=1 -f 04_database/09_access_control_demo.sql
-   ```
+```powershell
+python 05_airflow/scripts/run_without_airflow.py --batch day2_corrupted
+```
 
----
+Commands 2 to 4, as the database owner. They leave the data unchanged.
 
-## 4. Fallback Packet (If Live Execution Hits Any Environment Issue)
+```powershell
+psql -X -d retail_dw -f 04_database/07_transaction_rollback_demo.sql
+psql -X -d retail_dw -f 04_database/08_query_optimization.sql
+$env:PGDATABASE = "retail_dw"; python 04_database/11_concurrency_demo.py
+```
 
-Keep these ready before stepping up to present:
-- Saved terminal logs: `/tmp/demo_day1_run.log`, `/tmp/demo_day2_run.log`, and `$env:TEMP\demo_validation_snapshot.txt`.
-- Existing repo evidence: [07_governance_and_evidence/postgresql_validation.md](../07_governance_and_evidence/postgresql_validation.md), [07_governance_and_evidence/testing_evidence_knime.md](../07_governance_and_evidence/testing_evidence_knime.md), and the KNIME screenshots under [07_governance_and_evidence/screenshots/](../07_governance_and_evidence/screenshots).
+After `day2_corrupted`: 43,922 sales, 152 to review, 6 in quarantine, revenue 2,470,808.68.
+
+**A failure, if asked** (start it early with Airflow: two retries, one minute apart):
+
+```powershell
+python 05_airflow/scripts/run_without_airflow.py --batch day9
+psql -X -d retail_dw -c "SELECT failure_id, batch_name, task_id, error_category, resolved_at FROM audit.failed_loads"
+```
+
+The status becomes `FAILED`. `day9` does not exist, so no later run can clear it. Close it by hand:
+
+```powershell
+psql -X -d retail_dw -c "SELECT audit.resolve_failure(1, 'Wrong batch name')"
+```
+
+## If something does not work
+
+| Problem | Do this |
+|---|---|
+| Airflow does not start | `run_without_airflow.py`: same six scripts. Show the DAG file |
+| KNIME does not start | Add `--skip-knime`: it uses the KNIME files already in `02_data` |
+| Power BI does not refresh | The file opens with its saved data. Query `analytics.v_pipeline_freshness` in `psql` |
+| PostgreSQL does not start | [Execution evidence](../07_governance_and_evidence/execution_evidence.md) and screenshots |

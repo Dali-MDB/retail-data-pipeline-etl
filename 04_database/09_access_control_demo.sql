@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP on
 
+-- Chapter 04: roles, privileges and row-level security.
 -- Run as a PostgreSQL superuser after Day 1. Test roles and assignments are rolled back.
 BEGIN;
 SELECT 'retail_demo_manager_' || pg_backend_pid() AS demo_manager,

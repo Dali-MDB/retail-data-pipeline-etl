@@ -1,0 +1,141 @@
+Task logs written by Airflow, 30 December 2026 (UTC). The JSON fields time, level, message and error are shown.
+
+--- fail_missing_day9 / run_knime / attempt 1
+2026-12-30T12:11:29 info: DAG bundles loaded: dags-folder
+2026-12-30T12:11:29 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:11:29 info: Tmp dir root location: /tmp
+2026-12-30T12:11:29 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/run_knime.py --batch day9']
+2026-12-30T12:11:29 info: Output:
+2026-12-30T12:11:30 info: ERROR in run_knime for batch 'day9': FileNotFoundError: None of ('fact_sales_day9.csv', 'fact_sales.csv') found in /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/02_data/raw/day9 or /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/02_data/raw/day9
+2026-12-30T12:11:30 info: Command exited with return code 1
+2026-12-30T12:11:30 error: Task failed with exception [AirflowException: Bash command failed. The command returned a non-zero exit code 1.]
+
+--- fail_missing_day9 / run_knime / attempt 2
+2026-12-30T12:12:31 info: DAG bundles loaded: dags-folder
+2026-12-30T12:12:31 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:12:31 info: Tmp dir root location: /tmp
+2026-12-30T12:12:31 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/run_knime.py --batch day9']
+2026-12-30T12:12:31 info: Output:
+2026-12-30T12:12:32 info: ERROR in run_knime for batch 'day9': FileNotFoundError: None of ('fact_sales_day9.csv', 'fact_sales.csv') found in /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/02_data/raw/day9 or /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/02_data/raw/day9
+2026-12-30T12:12:32 info: Command exited with return code 1
+2026-12-30T12:12:32 error: Task failed with exception [AirflowException: Bash command failed. The command returned a non-zero exit code 1.]
+
+--- fail_missing_day9 / run_knime / attempt 3
+2026-12-30T12:13:32 info: DAG bundles loaded: dags-folder
+2026-12-30T12:13:32 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:13:32 info: Tmp dir root location: /tmp
+2026-12-30T12:13:32 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/run_knime.py --batch day9']
+2026-12-30T12:13:32 info: Output:
+2026-12-30T12:13:33 info: ERROR in run_knime for batch 'day9': FileNotFoundError: None of ('fact_sales_day9.csv', 'fact_sales.csv') found in /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/02_data/raw/day9 or /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/02_data/raw/day9
+2026-12-30T12:13:33 info: Command exited with return code 1
+2026-12-30T12:13:33 error: Task failed with exception [AirflowException: Bash command failed. The command returned a non-zero exit code 1.]
+
+--- fail_killed_task / run_knime / attempt 1
+2026-12-30T12:14:09 info: DAG bundles loaded: dags-folder
+2026-12-30T12:14:09 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:14:09 info: Tmp dir root location: /tmp
+2026-12-30T12:14:09 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/run_knime.py --batch day3']
+2026-12-30T12:14:09 info: Output:
+2026-12-30T12:14:14 info: Command exited with return code -9
+2026-12-30T12:14:14 error: Task failed with exception [AirflowException: Bash command failed. The command returned a non-zero exit code -9.]
+2026-12-30T12:14:34 info: Sending SIGTERM signal to process group
+2026-12-30T12:14:34 error: Top level error [ProcessLookupError: [Errno 3] No such process]
+2026-12-30T12:14:34 warning: Process exited abnormally
+
+--- fail_killed_task / run_knime / attempt 2
+2026-12-30T12:15:14 info: DAG bundles loaded: dags-folder
+2026-12-30T12:15:14 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:15:14 info: Tmp dir root location: /tmp
+2026-12-30T12:15:14 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/run_knime.py --batch day3']
+2026-12-30T12:15:14 info: Output:
+2026-12-30T12:15:44 info: Set the 12 path variables of the workflow.
+2026-12-30T12:15:44 info: Picked up JAVA_TOOL_OPTIONS: -Dconfig.url=c:\oracle\ords\config
+2026-12-30T12:15:44 info: CompileCommand: exclude org/eclipse/jdt/internal/core/dom/rewrite/ASTRewriteAnalyzer.getExtendedRange bool exclude = true
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Node created an empty data table.
+2026-12-30T12:15:44 info: WARN 	 main Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_sales_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_date_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_product_path"
+2026-12-30T12:15:44 info: WARN 	 main Node	 Errors loading flow variables into node : Errors overwriting node settings with flow variables: Unknown variable "input_fact_store_path"
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-11-String to Path (Variable) 3:184 Node	 The node configuration changed and the table spec will be recalculated during execution.
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-9-String to Path (Variable) 3:181 Node	 The node configuration changed and the table spec will be recalculated during execution.
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-7-String to Path (Variable) 3:183 Node	 The node configuration changed and the table spec will be recalculated during execution.
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-3-String to Path (Variable) 3:187 Node	 The node configuration changed and the table spec will be recalculated during execution.
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-37-Bar Chart 3:125 Node	 There are categories with no corresponding values in one of the selected frequency columns. These frequencies are not displayed for such categories.
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-41-Row Filter 3:14 Node	 Node created an empty data table.
+2026-12-30T12:15:44 info: WARN 	 KNIME-Worker-31-Row Filter 3:168 Node	 Node created an empty data table.
+2026-12-30T12:15:44 info: 
+2026-12-30T12:15:44 info: KNIME exit code: 0
+2026-12-30T12:15:44 info: Not published: dim_date_processed.csv (no such file in batch 'day3')
+2026-12-30T12:15:44 info: Not published: dim_product_processed.csv (no such file in batch 'day3')
+2026-12-30T12:15:44 info: Not published: dim_store_processed.csv (no such file in batch 'day3')
+2026-12-30T12:15:44 info: Published: fact_sales_processed.csv=4, validated_records.csv=2, fact_sales_pass.csv=2, fact_sales_review.csv=0, rejected_records.csv=2
+2026-12-30T12:15:44 info: Command exited with return code 0
+2026-12-30T12:15:44 info: Pushing xcom
+
+--- fail_killed_again_2 / run_knime / attempt 1
+2026-12-30T12:20:27 info: DAG bundles loaded: dags-folder
+2026-12-30T12:20:27 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/probe_dag.py
+2026-12-30T12:20:28 info: Tmp dir root location: /tmp
+2026-12-30T12:20:28 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/run_knime.py --batch day3']
+2026-12-30T12:20:28 info: Output:
+2026-12-30T12:20:32 info: Command exited with return code -9
+2026-12-30T12:20:32 error: Task failed with exception [AirflowException: Bash command failed. The command returned a non-zero exit code -9.]
+
+--- fail_replay_day2 / load_dw / attempt 1
+2026-12-30T12:09:43 info: DAG bundles loaded: dags-folder
+2026-12-30T12:09:43 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:09:43 info: Tmp dir root location: /tmp
+2026-12-30T12:09:43 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/load_dw.py --batch day2 ']
+2026-12-30T12:09:43 info: Output:
+2026-12-30T12:09:44 info: Loaded batch 'day2': load_mode=replay, staged_rows=20, accepted_rows=20, review_rows=0, reclassified_rows=0, rejected_rows=0, sales_inserted=0, sales_updated=0, sales_unchanged=20, product_rows_applied=0, quarantine_inserted=0
+2026-12-30T12:09:44 info: Command exited with return code 0
+2026-12-30T12:09:44 info: Pushing xcom
+
+--- final_day2_corrupted / load_dw / attempt 1
+2026-12-30T12:07:55 info: DAG bundles loaded: dags-folder
+2026-12-30T12:07:55 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:07:56 info: Tmp dir root location: /tmp
+2026-12-30T12:07:56 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/load_dw.py --batch day2_corrupted ']
+2026-12-30T12:07:56 info: Output:
+2026-12-30T12:07:56 info: Loaded batch 'day2_corrupted': load_mode=incremental, staged_rows=8, accepted_rows=2, review_rows=2, reclassified_rows=0, rejected_rows=6, sales_inserted=2, sales_updated=0, sales_unchanged=0, product_rows_applied=0, quarantine_inserted=6
+2026-12-30T12:07:56 info: Command exited with return code 0
+2026-12-30T12:07:56 info: Pushing xcom
+
+--- final_day2_corrupted / refresh_dashboard / attempt 1
+2026-12-30T12:07:57 info: DAG bundles loaded: dags-folder
+2026-12-30T12:07:57 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:07:57 info: Tmp dir root location: /tmp
+2026-12-30T12:07:57 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/refresh_dashboard.py --batch day2_corrupted']
+2026-12-30T12:07:57 info: Output:
+2026-12-30T12:07:58 info: NOTICE:  Refreshed analytics.mv_monthly_summary: 43922 sales
+2026-12-30T12:07:58 info: NOTICE:  Refreshed analytics.mv_pareto_products: 43922 sales
+2026-12-30T12:07:58 info: NOTICE:  Refreshed analytics.mv_product_health_score: 43922 sales
+2026-12-30T12:07:58 info: NOTICE:  Refreshed analytics.mv_store_health_score: 43922 sales
+2026-12-30T12:07:58 info: Command exited with return code 0
+2026-12-30T12:07:58 info: Pushing xcom
+
+--- final_day2_corrupted / audit_summary / attempt 1
+2026-12-30T12:07:58 info: DAG bundles loaded: dags-folder
+2026-12-30T12:07:58 info: Filling up the DagBag from /mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run/05_airflow/dags/retail_etl_dag.py
+2026-12-30T12:07:58 info: Tmp dir root location: /tmp
+2026-12-30T12:07:58 info: Running command: ['/usr/bin/bash', '-c', 'cd "/mnt/c/Users/salem/Downloads/retail-final-verify/airflow_run" && "/root/af/bin/python3" 05_airflow/scripts/audit_summary.py --batch day2_corrupted']
+2026-12-30T12:07:58 info: Output:
+2026-12-30T12:07:58 info: 
+2026-12-30T12:07:58 info: Latest run of the batch
+2026-12-30T12:07:58 info:   run_id=3, load_mode=incremental, sales_inserted=2, sales_updated=0, sales_unchanged=0, product_rows_applied=0, quarantine_inserted=6, loaded_at=2026-12-30 13:07:56
+2026-12-30T12:07:58 info: 
+2026-12-30T12:07:58 info: Reconciliation of its first load
+2026-12-30T12:07:58 info:   batch_name=day2_corrupted, runs=1, staged_rows=8, accepted_rows=2, rejected_rows=6, new_sales=2, corrected_sales=0, unchanged_sales=0, quarantine_rows=6, balanced=True
+2026-12-30T12:07:58 info: 
+2026-12-30T12:07:58 info: Quality rules (latest result of each rule, then all executions)
+2026-12-30T12:07:58 info:   rules=9, passed=9, results_since_first_run=9
+2026-12-30T12:07:58 info: 
+2026-12-30T12:07:58 info: Pipeline state
+2026-12-30T12:07:58 info:   pipeline_status=HEALTHY, publication_status=REFRESHED, open_failures=0, total_dw_sales=43922, published_sales=43922, published_batch_name=day2_corrupted
+2026-12-30T12:07:58 info: Command exited with return code 0
+2026-12-30T12:07:58 info: Pushing xcom

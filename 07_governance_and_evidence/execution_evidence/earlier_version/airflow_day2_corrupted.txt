@@ -1,0 +1,95 @@
+DAG retail_etl_pipeline, run t3_corrupted
+
+--- run_knime, attempt=1 ---
+2026-12-28T12:59:32 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:32 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_knime.py --batch day2_corrupted']
+2026-12-28T12:59:32 INFO    Output:
+2026-12-28T12:59:35 INFO    Patched 12/12 String Configuration nodes + hardcoded fallback paths.
+2026-12-28T12:59:35 INFO    SIMULATED KNIME: 8 sales, 6 rejected
+2026-12-28T12:59:35 INFO    
+2026-12-28T12:59:35 INFO    KNIME Exit code: 0
+2026-12-28T12:59:35 INFO    Not published: dim_date_processed.csv (no such file in batch 'day2_corrupted')
+2026-12-28T12:59:35 INFO    Not published: dim_product_processed.csv (no such file in batch 'day2_corrupted')
+2026-12-28T12:59:35 INFO    Not published: dim_store_processed.csv (no such file in batch 'day2_corrupted')
+2026-12-28T12:59:35 INFO    Command exited with return code 0
+2026-12-28T12:59:35 INFO    Pushing xcom
+
+--- load_staging, attempt=1 ---
+2026-12-28T12:59:36 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:36 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/load_staging.py --batch day2_corrupted --include-quarantine']
+2026-12-28T12:59:36 INFO    Output:
+2026-12-28T12:59:36 INFO    Skipped dim_date_processed.csv: not supplied with this batch
+2026-12-28T12:59:36 INFO    Skipped dim_product_processed.csv: not supplied with this batch
+2026-12-28T12:59:36 INFO    Skipped dim_store_processed.csv: not supplied with this batch
+2026-12-28T12:59:36 INFO    Loaded validated_records.csv -> staging.stg_fact_sales
+2026-12-28T12:59:36 INFO    Loaded rejected_records.csv -> staging.stg_fact_sales
+2026-12-28T12:59:36 INFO    
+2026-12-28T12:59:36 INFO    Staging row counts for batch 'day2_corrupted':
+2026-12-28T12:59:36 INFO      staging.stg_dim_date: 0
+2026-12-28T12:59:36 INFO      staging.stg_dim_product: 0
+2026-12-28T12:59:36 INFO      staging.stg_dim_store: 0
+2026-12-28T12:59:36 INFO      staging.stg_fact_sales: 8
+2026-12-28T12:59:36 INFO    Command exited with return code 0
+2026-12-28T12:59:36 INFO    Pushing xcom
+
+--- run_dq_checks, attempt=1 ---
+2026-12-28T12:59:37 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:37 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/run_dq_checks.py --batch day2_corrupted']
+2026-12-28T12:59:37 INFO    Output:
+2026-12-28T12:59:38 INFO      [QUARANTINE] INVALID_DISCOUNT: 2 row(s)
+2026-12-28T12:59:38 INFO      [QUARANTINE] INVALID_QUANTITY: 3 row(s)
+2026-12-28T12:59:38 INFO      [QUARANTINE] INVALID_REVENUE: 1 row(s)
+2026-12-28T12:59:38 INFO    Running DQ checks for batch 'day2_corrupted':
+2026-12-28T12:59:38 INFO      [PASS] non_empty_staging_sales (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] null_keys_fact_sales (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] non_positive_amounts_or_qty (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] duplicate_sale_id_in_batch (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] ri_date_key (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] ri_product_key (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] ri_store_key (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO      [PASS] valid_quality_status (staging.stg_fact_sales): failed_rows=0
+2026-12-28T12:59:38 INFO    
+2026-12-28T12:59:38 INFO    All 8 DQ checks passed for batch 'day2_corrupted'.
+2026-12-28T12:59:38 INFO    Command exited with return code 0
+2026-12-28T12:59:38 INFO    Pushing xcom
+
+--- load_dw, attempt=1 ---
+2026-12-28T12:59:39 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:39 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 -c "\nimport sys\nfrom pathlib import Path\nfrom contextlib import closing\nsys.path.insert(0, \'05_airflow/scripts\')\nfrom pipeline_common import load_env, get_pg_connection\nload_env(Path(\'.env\'))\nbatch = \'day2_corrupted\'\nwith closing(get_pg_connection()) as conn:\n    with conn, conn.cursor() as cur:\n        cur.execute(\'SELECT EXISTS (SELECT 1 FROM audit.etl_run_log WHERE batch_name = %s)\', (batch,))\n        already_logged = cur.fetchone()[0]\n        is_initial = (batch == \'day1\') and not already_logged\n        cur.execute(\'CALL dw.load_staged_batch(%s, %s)\', (batch, is_initial))\nprint(f\'Loaded DW for batch={batch} (initial={is_initial})\')\n"']
+2026-12-28T12:59:39 INFO    Output:
+2026-12-28T12:59:39 INFO    Loaded DW for batch=day2_corrupted (initial=False)
+2026-12-28T12:59:39 INFO    Command exited with return code 0
+2026-12-28T12:59:39 INFO    Pushing xcom
+
+--- refresh_dashboard, attempt=1 ---
+2026-12-28T12:59:42 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:42 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 05_airflow/scripts/refresh_dashboard.py']
+2026-12-28T12:59:42 INFO    Output:
+2026-12-28T12:59:43 INFO    NOTICE:  Refreshed analytics.mv_monthly_summary
+2026-12-28T12:59:43 INFO    NOTICE:  Refreshed analytics.mv_pareto_products
+2026-12-28T12:59:43 INFO    NOTICE:  Refreshed analytics.mv_product_health_score
+2026-12-28T12:59:43 INFO    NOTICE:  Refreshed analytics.mv_store_health_score
+2026-12-28T12:59:43 INFO    Command exited with return code 0
+2026-12-28T12:59:43 INFO    Pushing xcom
+
+--- audit_summary, attempt=1 ---
+2026-12-28T12:59:44 INFO    Tmp dir root location: /tmp
+2026-12-28T12:59:44 INFO    Running command: ['/usr/bin/bash', '-c', 'cd "/work" && python3 -c "\nimport json, sys\nfrom pathlib import Path\nfrom contextlib import closing\nsys.path.insert(0, \'05_airflow/scripts\')\nfrom pipeline_common import load_env, get_pg_connection\nload_env(Path(\'.env\'))\nbatch = \'day2_corrupted\'\nwith closing(get_pg_connection()) as conn:\n    with conn.cursor() as cur:\n        cur.execute(\'\'\'SELECT batch_name, load_mode, date_rows_applied, product_rows_applied, store_rows_applied, accepted_rows, review_rows, sales_inserted, sales_updated, rejected_rows, quarantine_inserted, loaded_at::text FROM audit.etl_run_log WHERE batch_name = %s ORDER BY run_id DESC LIMIT 1\'\'\', (batch,))\n        row = cur.fetchone()\n        cols = [d.name for d in cur.description]\n        print(\'ETL Run Summary:\', json.dumps(dict(zip(cols, row)), indent=2) if row else \'No run logged\')\n        cur.execute(\'\'\'SELECT status, count(*) FROM audit.dq_checks_log WHERE batch_name = %s GROUP BY status ORDER BY status\'\'\', (batch,))\n        print(\'DQ Summary:\', cur.fetchall())\n"']
+2026-12-28T12:59:44 INFO    Output:
+2026-12-28T12:59:44 INFO    ETL Run Summary: {
+2026-12-28T12:59:44 INFO      "batch_name": "day2_corrupted",
+2026-12-28T12:59:44 INFO      "load_mode": "incremental",
+2026-12-28T12:59:44 INFO      "date_rows_applied": 0,
+2026-12-28T12:59:44 INFO      "product_rows_applied": 0,
+2026-12-28T12:59:44 INFO      "store_rows_applied": 0,
+2026-12-28T12:59:44 INFO      "accepted_rows": 2,
+2026-12-28T12:59:44 INFO      "review_rows": 2,
+2026-12-28T12:59:44 INFO      "sales_inserted": 2,
+2026-12-28T12:59:44 INFO      "sales_updated": 0,
+2026-12-28T12:59:44 INFO      "rejected_rows": 6,
+2026-12-28T12:59:44 INFO      "quarantine_inserted": 6,
+2026-12-28T12:59:44 INFO      "loaded_at": "2026-12-28 13:59:39.806936+01"
+2026-12-28T12:59:44 INFO    }
+2026-12-28T12:59:44 INFO    DQ Summary: [('PASS', 8)]
+2026-12-28T12:59:44 INFO    Command exited with return code 0
+2026-12-28T12:59:44 INFO    Pushing xcom

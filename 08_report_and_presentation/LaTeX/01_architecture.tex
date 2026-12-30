@@ -1,17 +1,41 @@
-\section{Architecture \& Design Choices}
-The end-to-end architecture follows a Medallion-aligned layered design tailored to a sub-100K-row retail analytical prototype:
-\begin{itemize}
-  \item \textbf{Bronze Layer (\texttt{02\_data/raw/} \& \texttt{staging.*}):} Stores immutable daily CSV batches (\texttt{day1}, \texttt{day2}, \texttt{day3}) and raw staging tables (\texttt{stg\_fact\_sales} uses \texttt{text} columns so malformed rows never crash ingestion).
-  \item \textbf{Silver Layer (\texttt{02\_data/processed/} \& \texttt{dw.*}):} Cleaned, standardized star schema (\texttt{dim\_date}, \texttt{dim\_product}, \texttt{dim\_store}, \texttt{fact\_sales}) enforced by custom domain \texttt{dw.positive\_amount}, PK/FK constraints, and multi-column \texttt{CHECK} rules.
-  \item \textbf{Gold Layer (\texttt{analytics.*}):} Pre-aggregated materialized views (\texttt{mv\_monthly\_summary}, \texttt{mv\_pareto\_products}, \texttt{mv\_product\_health\_score}, \texttt{mv\_store\_health\_score}) and live governance views (\texttt{v\_data\_quality\_summary}, \texttt{v\_pipeline\_freshness}, \texttt{v\_rejected\_records\_detail}).
-  \item \textbf{Governance Plane (\texttt{audit.*}):} Cross-cutting run logs, \texttt{JSONB} quarantine payloads, \texttt{AFTER UPDATE} SCD Type 1 change snapshots, out-of-band failure logging, and RLS store assignments.
-\end{itemize}
-
+\section{Architecture}
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{../../01_architecture/architecture_diagram.png}
-  \caption{End-to-end Reliable Retail Data Pipeline architecture.}
+  \caption{Architecture of the pipeline.}
 \end{figure}
 
-\subsection{Relational Data Warehouse vs. Alternatives}
-A centralized PostgreSQL RDW with hybrid \texttt{JSONB} columns was selected over Linked Databases/Federation (high network join latency, weak cross-source ACID), Data Lakehouse (unnecessary Spark/catalog operational overhead for $<$100K rows), and Data Mesh/Fabric (designed for multi-domain enterprises).
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{lYY}
+\toprule
+\textbf{Component} & \textbf{Responsible for} & \textbf{Not responsible for} \\
+\midrule
+KNIME & Profiling, cleaning, conversion, rules on one row & Comparing with data already loaded \\
+Airflow & Order, parameters, retries, timeouts, history & Transforming data, database consistency \\
+PostgreSQL & Final validation, exact amounts, transactions, history, rights & Reading raw files \\
+Power BI & Display and exploration & Business rules \\
+\bottomrule
+\end{tabularx}
+\caption{Responsibilities.}
+\end{table}
+
+Data exists in distinct states: \textbf{raw} files, never modified; \textbf{processed} and \textbf{quarantine} files written by KNIME; \texttt{staging}, in text columns; \texttt{dw}, validated and constrained; \texttt{analytics}, ready for the dashboard. The \texttt{audit} schema records what happened.
+
+\subsection{Choices and alternatives}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Chosen} & \textbf{Alternative} & \textbf{Reason} \\
+\midrule
+PostgreSQL & Lakehouse (Delta, Iceberg) & 44,000 sales, one machine. We need foreign keys and one transaction over several tables \\
+KNIME & Python (pandas) & Each rule is visible. Python would be easier to test and compare \\
+Airflow & cron, Task Scheduler & Dependencies, retry of one step, history \\
+SQL and PL/pgSQL & dbt & Useful for a larger model; one more tool for seven views \\
+Delta files & Change data capture & The sources are files: there is no log to read \\
+Power BI Import & DirectQuery & Fast pages, small data. It needs a second refresh \\
+\bottomrule
+\end{tabularx}
+\caption{Technology choices.}
+\end{table}

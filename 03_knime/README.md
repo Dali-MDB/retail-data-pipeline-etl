@@ -19,11 +19,11 @@ This component uses KNIME Analytics Platform to prepare, validate, transform and
 
 ## 2. Project architecture
 
-`Raw CSV files → KNIME → PostgreSQL → Airflow → SQL analytics / Dashboard`
+`Raw CSV files → KNIME → PostgreSQL → SQL analytics → Dashboard`, orchestrated by Airflow
 
 - **KNIME:** data ingestion, preparation, transformation and quality checks.
 - **PostgreSQL:** structured storage, constraints and data loading.
-- **Airflow:** workflow orchestration and scheduling.
+- **Airflow:** order of the steps, retries, timeouts and history.
 - **SQL analytics:** analytical queries and dashboard preparation.
 
 ## 3. Input datasets
@@ -49,7 +49,25 @@ Each path is converted from a string into a file-system path before being assign
 
 The five sales CSV Writers and three dimension CSV Writers also use configurable output paths.
 
-**Important:** the default paths were configured for the original Windows workspace. When moving the project to another computer, update the path configuration variables before executing the workflow.
+The twelve paths of the workflow hold a placeholder, `__PROJECT_ROOT__`. `05_airflow/scripts/run_knime.py` writes the real paths for each batch in a private copy, and stops if one of the twelve nodes is missing or was renumbered.
+
+To open the workflow in KNIME, export a copy with the paths of your machine, then import that copy:
+
+```powershell
+python 05_airflow/scripts/run_knime.py --batch day1 --export-workflow ..\retail_data_prep_day1.knwf
+```
+
+KNIME writes into a temporary folder. The files replace the previous ones only when KNIME has succeeded and each file has the expected header and rows. They come with `batch_manifest.json`, which holds the fingerprint of each file: `load_staging.py` refuses files that do not match it.
+
+To run without the KNIME window, the script needs the NodePit Batch extension. It comes from [NodePit](https://nodepit.com/product/batch), not from KNIME. Close KNIME, then install it from PowerShell with the path of your own installation:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\KNIME\knimec.exe" -nosplash -consoleLog -application org.eclipse.equinox.p2.director -repository https://download.nodepit.com/5.12 -installIU com.nodepit.batch.feature.feature.group
+```
+
+The script runs from WSL2, as in the DAG, or directly from Windows with `python`. `KNIME_BIN` in `.env` then holds a Windows path.
+
+Rejected rows go to `02_data/quarantine/<batch>/rejected_records.csv`. The script stops when the sales file of the batch is missing. When a batch has no dimension file, KNIME reads the Day 1 file as context and the script does not publish that output, so newer prices are never overwritten.
 
 ## 5. Generated outputs
 
@@ -67,10 +85,10 @@ The five sales CSV Writers and three dimension CSV Writers also use configurable
 
 The three sales quality statuses have distinct meanings:
 - **PASS:** the record passed the implemented checks.
-- **REVIEW:** the record requires investigation but is not automatically rejected.
+- **REVIEW:** the reported revenue differs from the computed one by more than 0.02. The record is kept and must be looked at.
 - **REJECT:** the record violates an implemented business rule.
 
-Records classified as REVIEW are preserved. They are not automatically deleted or treated as rejected.
+KNIME computes with floating-point numbers. For sale 1426 it found a difference of 0.020000000000038654 instead of 0.02, and 103 sales were wrongly classified as REVIEW. The workflow now rounds the computed amounts to 6 decimals, which gives 150 REVIEW sales for `day1`, as in exact arithmetic. This status stays **provisional**: PostgreSQL computes it again and has the last word.
 
 ## 6. Test datasets
 
@@ -79,19 +97,17 @@ Three testing batches were prepared:
 - **Day 2:** additional valid sales, product update records and intentionally corrupted sales records.
 - **Day 3:** a failure-test batch containing duplicate and invalid scenarios.
 
-The recorded test results are documented in `TESTING_EVIDENCE.md`.
+The corrupted Day 2 records are the separate batch `02_data/raw/day2_corrupted/`, so it can run like any other batch. The recorded results are in [testing_evidence_knime.md](../07_governance_and_evidence/testing_evidence_knime.md).
 
 ## 7. Scope and limitations
 
 - The customer dimension is outside the scope of this KNIME component.
-- The Day 2 product update file is a separate input batch; its presence does not imply that the updates were loaded into the dimension workflow.
-- The Day 3 failure-test batch was prepared, but its execution results are not included in the currently confirmed evidence.
+- KNIME rejects empty keys, empty measures and repeated `sale_id` values. It does not reject unknown product, store or date keys, because it sees only the files of the batch: in `day2`, 8 of the 20 valid sales use a product that is only in the warehouse. `staging.apply_sql_rules()` checks those keys after staging (see [knime_rules_mapping.md](knime_rules_mapping.md)).
+- A key or measure that cannot be read as a number becomes empty in the outputs. The original text stays in `02_data/raw/<batch>/`.
 - Only checks actually implemented and executed are reported as validated.
 
 ## 8. Deliverable
 
-The exported workflow should be placed in this documentation folder as:
+The exported workflow is `retail_data_prep.knwf`, in this folder.
 
-`Workshop02_Data_Preparation_Quality.knwf`
-
-It can be imported into another KNIME Analytics Platform environment. After import, review the configured paths before execution.
+See section 4 to open it in KNIME.

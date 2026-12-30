@@ -1,96 +1,110 @@
-﻿# Dashboard Changes & Power BI v2 Guide (`retail_analytics_v2.pbix`)
+# Dashboard: changes and definitions
 
-This document describes the upgrade from **Workshop #01 (`tpsgbd.pbix`)** to **Workshop #02 (`retail_analytics_v2.pbix`)**, powered exclusively by the PostgreSQL `analytics` schema under the least-privilege `bi_analyst` role.
+File: `retail_analytics_v2.pbix`. Source: schema `analytics` of `retail_dw`, Import mode.
 
----
+## 1. Compared with Workshop #01
 
-## 1. Summary of Changes (v1 ──▶ v2)
+| Point | Workshop #01 | Workshop #02 |
+|---|---|---|
+| Source | Static CSV files | Seven PostgreSQL objects, fed only by validated data |
+| Calculations | In the report | Window functions in SQL, one definition for everyone |
+| Trends | Monthly totals | Growth, 3-month average, revenue since January |
+| Products | Totals | Pareto classes, health score |
+| Data quality | Not shown | Status, quarantine with reasons, sales to review, dates of load and refresh |
 
-| Area | Workshop #01 (v1) | Workshop #02 (v2) | Impact |
-|---|---|---|---|
-| **Data Source** | Static local CSV files | Live PostgreSQL `retail_dw` (`analytics.*` schema) | Eliminates manual CSV copying; guarantees single source of truth |
-| **Access Control** | Unrestricted local files | Read-only `bi_analyst` role (RLS-aware) | Least-privilege BI consumption; zero write risk to DW |
-| **Heavy Metrics** | Complex client-side DAX workarounds | Pre-computed PostgreSQL **Materialized Views** (CTEs + Window Functions) | Faster refresh, consistent definitions across tools, reproducible SQL |
-| **Time Intelligence** | Basic monthly totals | `LAG()` MoM growth %, 3-month rolling average, YTD cumulative revenue, annual revenue rank | Deeper trend analysis with zero DAX fragility |
-| **Product Analytics** | Flat revenue totals | `DENSE_RANK()` overall & per-category, cumulative Pareto % and Tier (`A / B / C`) | Instant focus on top 80% revenue drivers |
-| **Health Scoring** | Ad-hoc SQL scripts | `mv_product_health_score` & `mv_store_health_score` (`PERCENT_RANK` + DQ pass rate) | Combines commercial performance with data quality |
-| **Data Governance** | None (hidden bad rows) | Dedicated **Pipeline Health & Data Quality** page (`v_data_quality_summary`, `v_pipeline_freshness`, `v_rejected_records_detail`) | Exposes freshness, quarantine rate %, and rejected JSONB records for human review |
+## 2. Pages
 
----
+| Page | Question | Screenshot |
+|---|---|---|
+| 1. Executive Overview | How much do we sell and earn? | [1](../07_governance_and_evidence/screenshots/dashboard_1_executive_overview.png) |
+| 2. Monthly Trends & Growth | Is it growing? | [2](../07_governance_and_evidence/screenshots/dashboard_2_monthly_trends.png) |
+| 3. Pareto Product Concentration | Which products make 80 % of the revenue? | [3](../07_governance_and_evidence/screenshots/dashboard_3_pareto.png) |
+| 4. Product Health | Which products need attention? | [4](../07_governance_and_evidence/screenshots/dashboard_4_product_health.png) |
+| 5. Store Health | Which stores need attention? | [5](../07_governance_and_evidence/screenshots/dashboard_5_store_health.png) |
+| 6. Data Governance & Freshness | Can these figures be trusted, and are they current? | [6](../07_governance_and_evidence/screenshots/dashboard_6_data_governance.png) |
 
-## 2. Analytics Schema Objects Consumed by Power BI
+## 3. Corrections in this version
 
-Connect Power BI Desktop to **PostgreSQL database** `retail_dw` on `localhost:5432` using a login granted membership in `bi_analyst`:
+| Before | Now |
+|---|---|
+| Two tables linked by `total_revenue`, an amount | One relationship, on `product_key`, one direction |
+| Pareto classes imported before the rule was corrected | Classes of the current SQL: 96 A, 135 B, 169 C |
+| Revenue shown twice in a visual | Once |
+| No quarantined row visible | 9 rows with reasons |
+| Hidden automatic date tables | Removed |
+| "Orders" | "Sales": the source has no basket number |
 
-| Object | Type | Expected Rows | Key Columns |
-|---|---|---:|---|
-| `analytics.mv_monthly_summary` | Materialized View | `24` | `year_month`, `total_revenue`, `gross_profit`, `gross_margin_pct`, `mom_revenue_growth_pct`, `rolling_3m_avg_revenue`, `ytd_cumulative_revenue`, `revenue_rank_in_year`, `review_rows` |
-| `analytics.mv_pareto_products` | Materialized View | `400` | `product_name`, `category`, `total_revenue`, `revenue_rank`, `category_revenue_rank`, `revenue_share_pct`, `cumulative_revenue_pct`, `pareto_tier` |
-| `analytics.mv_product_health_score` | Materialized View | `400` | `product_name`, `category`, `total_revenue`, `margin_pct`, `pass_rate_pct`, `health_score`, `health_tier`, `category_health_rank` |
-| `analytics.mv_store_health_score` | Materialized View | `20` | `store_name`, `city`, `region`, `store_type`, `total_revenue`, `avg_ticket`, `pass_rate_pct`, `health_score`, `health_tier`, `region_revenue_rank`, `overall_revenue_rank` |
-| `analytics.v_data_quality_summary` | Live View | `2` | `batch_name`, `last_load_mode`, `last_loaded_at`, `last_accepted_rows`, `last_review_rows`, `last_rejected_rows`, `quarantine_rate_pct`, `dq_checks_passed`, `dq_checks_failed`, `dq_gate_status` |
-| `analytics.v_pipeline_freshness` | Live View | `1` | `latest_batch_name`, `latest_load_mode`, `latest_loaded_at`, `hours_since_last_load`, `total_dw_sales`, `total_dw_pass_sales`, `total_dw_review_sales`, `total_quarantined_records`, `total_dim_changes`, `total_failed_loads`, `pipeline_status` |
-| `analytics.v_rejected_records_detail` | Live View | `0`–`6`+ | `rejection_id`, `batch_name`, `sale_id`, `rejection_reason`, `store_key`, `product_key`, `date_key`, `raw_quantity`, `raw_discount_pct`, `raw_unit_price`, `raw_revenue`, `quarantined_at` |
+## 4. Definitions
 
----
+| Measure | Definition | Can it be added up? |
+|---|---|---|
+| Total Revenue, Gross Profit, Sales, Units Sold | Sums. Profit uses the current product cost | Yes |
+| Gross Margin % | Total profit / total revenue | No. Computed again for each selection |
+| Average Sale Value | Total revenue / number of sales | No |
+| Growth vs Previous Month %, 3-Month Average | From SQL, for one month | No. Blank for several months |
+| Revenue Since January | Running total of the year | Not over time: the value at the end of the month |
+| Customers in the Month | Distinct `customer_key` in one month. The key is not validated | No. The same customer buys in several months |
+| Quarantine Rate % | Rejected rows / delivered rows | No |
 
-## 3. Recommended Report Pages & Visuals
+**Growth and average** use a complete calendar: a month without sales counts as 0 and is not skipped. For the first two months, the average uses the months that exist.
 
-### Pages 1–5 (Enhanced Retail Analytics)
-1. **Executive Overview:** KPI cards (`Total Revenue`, `Gross Profit`, `Gross Margin %`, `Total Orders`) + Combo chart (`total_revenue` vs. `rolling_3m_avg_revenue` and `mom_revenue_growth_pct`).
-2. **Monthly Trends & Growth:** Line chart comparing `total_revenue` and `rolling_3m_avg_revenue`; bar chart of `mom_revenue_growth_pct`; YTD cumulative area chart.
-3. **Pareto Product Concentration:** Combo chart sorted by `revenue_rank` showing `total_revenue` bars and `cumulative_revenue_pct` line with 80% / 95% reference lines; slicer on `pareto_tier` (`A (Top 80%)`, `B (80-95%)`, `C (95-100%)`).
-4. **Product Health Score:** Scatter plot (`total_revenue` vs. `margin_pct`, colored by `health_tier`, sized by `pass_rate_pct`); ranked matrix using `category_health_rank`.
-5. **Store Performance & Health:** Regional bar chart with `region_revenue_rank`, store scorecard table showing `health_score`, `avg_ticket`, `review_rows`, and `health_tier`.
+**Pareto class.** Products are sorted by revenue, then by key. A product is in class A if the products **before** it make less than 80 % of the revenue; in class B below 95 %; otherwise C. The product that crosses the limit is therefore included in the class. Product 146 is the last of class A (rank 96, cumulative 80.06 %). Product 273 is the last of class B (rank 231, 95.02 %).
 
-### Page 6 (NEW — Data Governance & Pipeline Freshness)
-Powered directly by `v_pipeline_freshness`, `v_data_quality_summary`, and `v_rejected_records_detail`:
+**Health score**, from 0 to 100: 70 and more is *Healthy*, 40 and more is *Watch*, below is *At risk* in the tier column.
 
-- **KPI Cards (Top Row):**
-  - `Pipeline Status` (`v_pipeline_freshness[pipeline_status]` → `HEALTHY`)
-  - `Last Successful Run` (`v_pipeline_freshness[latest_loaded_at]`)
-  - `Total DW Sales` (`v_pipeline_freshness[total_dw_sales]` → `43,920`)
-  - `Quarantine Rate %` (`MAX(v_data_quality_summary[quarantine_rate_pct])`)
-  - `Failed Loads` (`v_pipeline_freshness[total_failed_loads]` → `0`)
-- **Batch Summary Matrix (`v_data_quality_summary`):** Shows `day1` (initial) vs. `day2` (incremental) with accepted, review, rejected counts, `quarantine_rate_pct`, and `dq_gate_status`.
-- **Rejected Records by Reason (Bar Chart):** Axis = `rejection_reason`, Values = `COUNT(rejection_id)` from `v_rejected_records_detail`.
-- **Human Review Quarantine Table (`v_rejected_records_detail`):** Columns = `batch_name`, `sale_id`, `rejection_reason`, `raw_quantity`, `raw_discount_pct`, `raw_revenue`, `quarantined_at` (extracted from PostgreSQL `JSONB` payload).
+| Score | Weights |
+|---|---|
+| Product | 45 % revenue rank, 35 % margin rank, 20 % share of sales without alert |
+| Store | 50 % revenue rank, 30 % average sale rank, 20 % share of sales without alert |
 
----
+The weights are a choice of the team. The score compares products with each other; it is not a forecast. A product without sales gets *No data* and no score.
 
-## 4. Minimal DAX Measures (Optional Convenience Wrappers)
+**Status** of page 6: see the [database guide](../04_database/README.md#status-shown-on-the-dashboard).
 
-Because complex window functions are computed in PostgreSQL, DAX stays clean and minimal:
+### DAX of the main measures
 
-```dax
-Total Revenue = SUM(mv_monthly_summary[total_revenue])
-Total Gross Profit = SUM(mv_monthly_summary[gross_profit])
-Overall Margin % = DIVIDE([Total Gross Profit], [Total Revenue], 0)
-Latest MoM Growth % =
-    CALCULATE(
-        MAX(mv_monthly_summary[mom_revenue_growth_pct]),
-        LASTDATE(mv_monthly_summary[year_month])
-    )
-Quarantined Rows = COUNTROWS(v_rejected_records_detail)
-```
+Read from the model of the delivered file, which holds 49 measures. The windows, ranks and scores are computed in SQL; DAX only adds up or divides.
 
----
+| Measure | DAX |
+|---|---|
+| Total Revenue | `SUM(mv_monthly_summary[total_revenue])` |
+| Gross Profit | `SUM(mv_monthly_summary[gross_profit])` |
+| Gross Margin % | `100 * DIVIDE([Gross Profit], [Total Revenue])` |
+| Sales | `SUM(mv_monthly_summary[total_orders])` |
+| Units Sold | `SUM(mv_monthly_summary[total_units])` |
+| Average Sale Value | `DIVIDE([Total Revenue], [Sales])` |
+| Growth vs Previous Month % | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[mom_revenue_growth_pct]))` |
+| Revenue, 3-Month Average | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[rolling_3m_avg_revenue]))` |
+| Revenue Since January | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[ytd_cumulative_revenue]))` |
+| Customers in the Month | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[unique_customers]))` |
+| Class A Products | `CALCULATE([Products], mv_pareto_products[pareto_tier] = "A (Top 80%)") + 0` |
+| Class A Share of Revenue | `100 * DIVIDE(CALCULATE([Pareto Revenue], mv_pareto_products[pareto_tier] = "A (Top 80%)"), CALCULATE([Pareto Revenue], REMOVEFILTERS(mv_pareto_products[pareto_tier])))` |
+| Product Health Score | `IF(HASONEVALUE(mv_product_health_score[product_key]), SUM(mv_product_health_score[health_score]))` |
+| Quarantine Rate % | `100 * DIVIDE([Rows Rejected], [Rows Delivered])` |
+| Pipeline Status | `MAX('analytics v_pipeline_freshness'[pipeline_status])` |
+| Imported in Power BI At | `FORMAT(MAX('analytics v_pipeline_freshness'[read_at]), "yyyy-mm-dd hh:nn")` |
 
-## 5. How to Refresh / Rebuild `retail_analytics_v2.pbix` in Power BI Desktop
+## 5. Values to check
 
-> **Note:** Power BI Desktop is a Windows GUI application and `.pbix` is a proprietary binary container; it cannot be generated programmatically without Power BI Desktop installed.
+After the four batches:
 
-1. Run `04_database/05_analytics_views.sql` against `retail_dw` (after loading `day1` and `day2` per [`MEMBER4_HANDOFF.md`](../MEMBER4_HANDOFF.md)).
-2. Create a read-only login for testing least-privilege BI access:
-   ```sql
-   CREATE ROLE bi_user LOGIN PASSWORD 'change_me';
-   GRANT bi_analyst TO bi_user;
-   ```
-3. Open **Power BI Desktop** → **Get Data** → **PostgreSQL database**:
-   - Server: `localhost:5432`
-   - Database: `retail_dw`
-   - Data Connectivity Mode: **Import**
-   - Authenticate with `bi_user` and select all 7 objects in the `analytics` schema.
-4. Build the 6 pages described in Section 3 (or rewire `tpsgbd.pbix` sources from CSVs to PostgreSQL).
-5. Save as `06_dashboard/retail_analytics_v2.pbix`.
-6. Capture `07_governance_and_evidence/screenshots/08_powerbi_refreshed_dashboard.png` showing the updated KPIs and Data Governance page.
+| Figure | Value |
+|---|---:|
+| Revenue | 2,470,845.67 |
+| Gross profit, margin | 802,802.72, 32.49 % |
+| Sales, units | 43,923, 69,278 |
+| Average sale | 56.25 |
+| Class A share of revenue | 80.06 % |
+| Sales to review | 152 |
+| Quarantine | 9 of 43,932 rows, 0.02 % |
+
+The same figures computed from the raw files, the warehouse and the views: [kpi_reconciliation.txt](../07_governance_and_evidence/execution_evidence/kpi_reconciliation.txt).
+
+## 6. Refresh
+
+1. Run the pipeline. It refreshes the PostgreSQL views.
+2. Open the report and click **Refresh**. Sign in with a login that belongs to `bi_analyst`.
+3. If Power BI asks to approve a native query, click **Run**. These are the reads of the four materialized views.
+4. Page 6 shows two times: *Views refreshed* (PostgreSQL) and *Imported in Power BI*. The second must be the later one.
+
+**State of the delivered file.** It holds the real result of the four batches, run with KNIME on a test server. These rows were copied into the model, then the PostgreSQL source was restored. The file has therefore **not yet been refreshed through its own connection** (`localhost:5432`, `retail_dw`): do step 2 once and save.

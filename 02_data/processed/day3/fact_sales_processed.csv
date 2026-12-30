@@ -1,0 +1,5 @@
+"row ID","sale_id","customer_key","store_key","product_key","date_key","time_of_day","category","discount_pct","revenue","unit_price","quantity","time_of_day_parsed","business_check","calculated_revenue","revenue_difference","revenue_check","quality_status"
+"Row0",43901,601,1,1,20251225,"09:15:00","Grocery",0,11.49,11.49,1,"09:15","OK",11.49,0,"OK","PASS"
+"Row1",43930,2001,2,2,20251225,"10:30:00","Apparel",0,36.99,36.99,1,"10:30","OK",36.99,0,"OK","PASS"
+"Row2",43931,602,3,,20251226,"11:45:00","Home",0,84.99,84.99,1,"11:45","MISSING_OR_INVALID_KEY",84.99,0,"OK","REJECT"
+"Row3",43932,603,4,4,20251226,"12:20:00","Grocery",0,0,6.99,0,"12:20","INVALID_QUANTITY",0,0,"OK","REJECT"

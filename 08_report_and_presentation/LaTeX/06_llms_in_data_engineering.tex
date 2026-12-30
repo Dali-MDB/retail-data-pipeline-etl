@@ -1,18 +1,34 @@
-\section{Role of LLMs in Data Engineering (Member 4 Evaluation)}
-Large Language Models (LLMs) accelerated development across several real tasks in this workshop, while also exposing clear failure modes that mandate rigorous human engineering validation.
-
-\subsection{Concrete Use Cases in Our Project}
-\begin{enumerate}
-  \item \textbf{Advanced SQL Window Functions:} Rapid prototyping of multi-CTE queries for \texttt{mv\_monthly\_summary} (\texttt{LAG()}, rolling 3-month frames) and \texttt{mv\_pareto\_products} (cumulative share \% and ABC tiers), later refined to match exact schema types and unique-index refresh constraints.
-  \item \textbf{Data Quality Rule Drafting:} Translating business rules (discount bounds $[0, 0.30]$, fractional quantity detection, revenue tolerance $\pm 0.02$) into consistent KNIME Rule Engine syntax and matching PostgreSQL \texttt{CHECK} constraints.
-  \item \textbf{Orchestration \& Debugging:} Diagnosing WSL2-to-Windows PostgreSQL networking, Airflow path environment variables, and \texttt{psycopg2} transaction error handling.
-  \item \textbf{Documentation \& Governance Artifacts:} Accelerating structured Data Dictionary compilation, architecture comparison matrices, and demo runbooks.
-\end{enumerate}
-
-\subsection{Limitations, Risks \& Mitigations}
+\section{LLMs in Data Engineering}
+\subsection{Uses in this project}
 \begin{itemize}
-  \item \textbf{Hallucinated Schema Identifiers:} LLMs frequently assume generic role or column names (e.g., referencing \texttt{bi\_reader}, \texttt{dim\_customer}, or \texttt{raw\_payload} instead of the actual implemented \texttt{bi\_analyst}, no \texttt{dim\_customer} table, and \texttt{payload}). \emph{Mitigation:} Always ground prompts in actual DDL files and validate with \texttt{psql -v ON\_ERROR\_STOP=1}.
-  \item \textbf{Subtle Transaction \& Concurrency Bugs:} Generated PL/pgSQL snippets can accidentally swallow exceptions or log failures inside a transaction that rolls back. \emph{Mitigation:} Explicit rollback testing (\texttt{07\_transaction\_rollback\_demo.sql}) and out-of-band failure logging.
-  \item \textbf{Data Privacy \& Security:} Raw retail datasets, credentials (\texttt{.env}), and internal hostnames must never be pasted into public LLM services. \emph{Mitigation:} Share only anonymized DDL/schemas and synthetic sample rows.
-  \item \textbf{Mandatory Human Validation:} LLMs serve as productive co-pilots, never autonomous authorities. Every generated SQL view, security policy, and DQ rule must pass deterministic tests, code review, and reconciliation against known ground-truth counts.
+  \item \textbf{SQL generation:} drafts of queries with several CTEs and window functions.
+  \item \textbf{Transformation and quality:} the same business rules written for KNIME, SQL and constraints.
+  \item \textbf{Error analysis:} connections between WSL2 and Windows, Airflow settings, transactions.
+  \item \textbf{Review:} an AI assistant reviewed the project, proposed and wrote corrections, tests and documents.
+\end{itemize}
+
+\subsection{Human validation}
+An assistant can be wrong with confidence. Its statements were checked by an execution, not by another opinion.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{YYl}
+\toprule
+\textbf{Statement of the assistant} & \textbf{Check} & \textbf{Result} \\
+\midrule
+Two overlapping runs can lose a batch & Two batches staged in turn, then loaded & True, corrected \\
+A batch without a product file restores old prices & Price of product 1 read after the batch & True, corrected \\
+The KNIME workflow works, because its simulator passes & Run of the genuine KNIME & \textbf{False}: two defects \\
+\texttt{admin:admin} in the Airflow settings is a password & Airflow documentation & \textbf{False}: a user and role pair \\
+The computed revenue is rounded to two decimals & Total computed again from the raw files: 78 sales to review instead of 152 & \textbf{False}: not rounded \\
+\bottomrule
+\end{tabularx}
+\caption{Findings of an AI assistant and their verification.}
+\end{table}
+
+\subsection{Limits and rules}
+\begin{itemize}
+  \item \textbf{Invented names:} an assistant can use a table or role that does not exist. Give it the real definitions and run the result.
+  \item \textbf{Plausible errors:} a query can run and be wrong. Compare its totals with the source.
+  \item \textbf{Privacy:} no password and no customer data in a public service.
+  \item \textbf{Responsibility:} the team must be able to explain each line it submits.
 \end{itemize}

@@ -1,75 +1,139 @@
-# PostgreSQL database engineering for Member 2
+# PostgreSQL warehouse
 
-The warehouse uses `retail_dw` and the `staging`, `dw`, and `audit` schemas. Run the commands below from the repository root. The database setup runs once against a fresh database. The sample loads require PostgreSQL 14 or later, `psql`, and Python with the repository's `psycopg2-binary` dependency.
+Database `retail_dw`, PostgreSQL 16 or later. Installation: see the [project README](../README.md#install).
 
-## 1. Set up the database
+## Scripts
 
-Set `PGHOST`, `PGPORT`, and `PGUSER` for your server and configure authentication with libpq, for example using a password file. Use a database administrator who can create the database, objects, and group roles for this setup.
-
-```powershell
-python -m pip install psycopg2-binary
-createdb retail_dw
-$env:PGDATABASE = "retail_dw"
-Get-ChildItem 04_database/0[0-4]_*.sql | Sort-Object Name | ForEach-Object {
-    psql -X -v ON_ERROR_STOP=1 -f $_.FullName
-    if ($LASTEXITCODE -ne 0) { throw "Database setup failed in $($_.Name)" }
-}
-psql -X -v ON_ERROR_STOP=1 -f 04_database/06_rbac_and_rls.sql
-```
-
-To upgrade a database already set up with the previous Member 2 scripts, pause loads and direct product writes. Run `03_create_audit_tables.sql`, `04_functions_and_procedures.sql`, and `06_rbac_and_rls.sql` in that order as their owner and role administrator. Existing sales and audits stay in place. Historical audit rows have a null actor because the previous version did not capture it.
-
-## 2. Load and validate Day 1
-
-```powershell
-python 04_database/load_batch.py --batch-name day1 --initial --dates 02_data/processed/day1/dim_date_processed.csv --products 02_data/processed/day1/dim_product_processed.csv --stores 02_data/processed/day1/dim_store_processed.csv --sales 02_data/processed/day1/validated_records.csv
-psql -X -f 04_database/validation_queries.sql
-```
-
-Expected counts are 731 dates, 400 products, 20 stores, and 43,900 sales, including 43,647 PASS and 253 REVIEW. Run the initial loader against empty warehouse tables. Its count assertions abort the transaction if any of the Day 1 counts differ.
-
-## 3. Load Day 2 and verify replay
-
-```powershell
-python 04_database/load_batch.py --batch-name day2-valid --products 02_data/raw/day2/dim_product_updates.csv --sales 02_data/processed/day2_valid/validated_records.csv
-python 04_database/load_batch.py --batch-name day2-valid --products 02_data/raw/day2/dim_product_updates.csv --sales 02_data/processed/day2_valid/validated_records.csv
-python 04_database/load_batch.py --batch-name day2-corrupted --sales 02_data/processed/day2_corrupted/validated_records.csv --rejected 02_data/quarantine/rejected_records.csv
-psql -X -f 04_database/validation_queries.sql
-psql -X -f 04_database/07_transaction_rollback_demo.sql
-psql -X -f 04_database/08_query_optimization.sql
-psql -X -f 04_database/09_access_control_demo.sql
-```
-
-The valid batch adds 20 PASS sales and changes three product prices using Type 1 updates. An exact replay adds zero sales and makes zero product changes. The corrupted batch adds two REVIEW sales and quarantines six REJECT rows. The final warehouse contains 43,922 sales, including 255 REVIEW. The rollback demo forces a product foreign-key violation after a sale and a price change have been applied within the transaction. It asserts that the sale, price, staging, and audit changes were rolled back.
-
-Run the query-plan comparison as the warehouse owner. Run the access-control demonstration as a superuser in a workshop database. It creates temporary demonstration roles and rolls them back. The [validation evidence](../07_governance_and_evidence/postgresql_validation.md) includes the measured plans and the permissions tested with login accounts.
-
-## Database access and audits
-
-| Group role | Access |
+| File | Role |
 |---|---|
-| `etl_service` | Staging writes, the batch procedure, and the limited run summary used by the CLI |
-| `bi_analyst` | Read-only access to the warehouse across all stores |
-| `store_manager` | Read-only access to sales and store rows assigned to the authenticated login, plus shared date and product dimensions |
-| `auditor` | Read-only access to batch logs, quarantine, and product change history |
+| `install.sql` | Runs `00` to `06` and `comments.sql` on an empty database. Refuses an existing warehouse |
+| `00_create_roles.sql` | The four group roles. They belong to the server, not to the database |
+| `00_init_schemas.sql`, `01`, `02`, `03` | Schemas, staging tables, warehouse tables, audit tables and triggers |
+| `04_functions_and_procedures.sql` | Conversion functions, quality rules, load procedure, reconciliation |
+| `05_analytics_views.sql` | Four materialized views, three governance views, refresh procedure |
+| `06_rbac_and_rls.sql` | Privileges and row-level security |
+| `comments.sql` | Description of each table, column and routine. Source of the data dictionary |
+| `load_batch.py` | Strict loader: staging and load in one transaction |
+| `backup_restore.py` | Backup, and restore into a new database with a full comparison |
+| `validation_queries.sql` | Counts, totals, duplicates, orphans, reconciliation |
+| `07` to `12` | Demonstrations, listed below |
 
-Grant roles to existing login accounts. For example, after loading Day 1 an administrator can assign a store with the following SQL. Keep store-only accounts separate from analyst accounts because PostgreSQL combines permissive policies. Remove the store assignments when retiring a login.
+## Routines
+
+| Routine | Kind | Called by | Role |
+|---|---|---|---|
+| `staging.safe_bigint`, `safe_integer`, `safe_numeric`, `safe_time` | Scalar functions | Rules and load | Convert a text, or return `NULL`. One bad value rejects its row and not the batch |
+| `staging.claim_batch` | Function returning a row | Quality gate, load | Locks staging and checks that it still holds the batch of this run |
+| `staging.profile_table` | Table function, dynamic SQL with `%I` | Quality gate | Missing and distinct values of each column |
+| `staging.apply_sql_rules` | Table function | Quality gate | Gives each faulty row its first rejection reason |
+| `dw.calculate_revenue`, `dw.revenue_check` | Scalar functions | Load, `CHECK` constraints | Exact revenue and its status |
+| `dw.load_staged_batch` | Procedure | `load_dw.py`, `load_batch.py` | Loads one batch |
+| `audit.batch_reconciliation` | Table function | `audit_summary.py` | Compares delivered, accepted, rejected and stored rows |
+| `audit.record_failed_load`, `resolve_failure` | Functions | Task scripts, operator | Open and close a failure |
+| `audit.log_product_update`, `log_sale_change`, `forbid_truncate` | Trigger functions | Triggers | Keep old values, refuse a `TRUNCATE` that would escape them |
+| `analytics.refresh_dashboard` | Procedure | `refresh_dashboard.py` | Refreshes the four views in one transaction |
+
+## What a batch is
+
+This is the contract between the files and the warehouse.
+
+| Point | Rule |
+|---|---|
+| Identification | The folder name, for example `day2`. It is unique |
+| Content | New and changed rows only (delta). `day1` holds everything. A batch contains at least one sale |
+| Immutability | A delivered batch never changes. The same name with other rows is refused (`RP002`). A correction comes in a new batch |
+| Same content, new name | Refused (`RP002`) |
+| Order | Batches are loaded in delivery order. The files hold no date of issue, so the order itself cannot be checked |
+| Late file | Refused when a row equals a version already replaced (`RP003` for a product; the sale goes to quarantine as `STALE_SALE_VERSION`). An old version that the warehouse never held cannot be recognised |
+| Replay | Same name and same rows, in any order: 0 changes, logged as `replay` |
+| Precedence | The last loaded version wins. `--allow-revert` accepts a wanted return to old values |
+
+There is no change data capture and no watermark: the sources are files.
+
+### New sale, correction or duplicate
+
+| Case | Test | Result |
+|---|---|---|
+| New sale | The `sale_id` is not in the warehouse | Inserted |
+| Identical sale | Same `sale_id`, same values | Unchanged |
+| Corrected sale | Same `sale_id`, customer, store, product and date; another quantity, price, discount, revenue or time | Updated. The old values go to `audit.fact_change_audit` |
+| Reused number | Same `sale_id`, but another customer, store, product or date | Quarantine, `SALE_ID_REUSED` |
+| Duplicate in the batch | `sale_id` present several times in the same batch. `80009` and `080009` are the same number | The first line of the raw file is kept, each other line goes to quarantine as `DUPLICATE_SALE_ID` |
+
+If the first line of a duplicate is itself faulty, no line of this number is loaded: nothing says which copy is right.
+
+### Reconciliation
+
+- `staged_rows = accepted_rows + rejected_rows`
+- `accepted_rows = sales_inserted + sales_updated + sales_unchanged`
+
+Two `CHECK` constraints on `audit.etl_run_log` enforce both. For a replay, the first three figures repeat those of the first load, and everything accepted is counted as unchanged.
+
+A rejected line is identified by its batch and its line in the raw file. Three identical copies of a sale give 1 accepted row and 2 quarantine rows, and a replay adds none.
+
+## Exact amounts
+
+`calculated_revenue = quantity * unit_price * (1 - discount_pct)`, in `numeric`, without rounding. A sale is `REVIEW` when `abs(revenue - calculated_revenue) > 0.02`. Exactly 0.02 passes.
+
+The load ignores the amounts and the status computed by KNIME. It computes them from the four original values, and four `CHECK` constraints refuse a row whose stored amounts disagree. The reported revenue is never changed. `etl_run_log.reclassified_rows` counts the sales whose KNIME status was changed.
+
+## Transactions
+
+| Step | Transaction |
+|---|---|
+| `load_staging` | Replaces the staging tables and writes the owner in `staging.stg_batch` |
+| `run_dq_checks` | Applies the rules, writes the results, marks the batch as validated |
+| `load_dw` | Dimensions, sales, quarantine and run log: all or nothing |
+| `refresh_dashboard` | The four views together, and the refresh log |
+| Failure log | Its own transaction, so that it survives the rollback |
+
+Each step first checks that staging still belongs to its run. The strict loader `load_batch.py` puts staging and load in a single transaction and applies no quarantine rule of its own: a faulty `PASS` row stops the batch.
+
+More: [transactions, concurrency and recovery](CONCURRENCY_AND_RECOVERY.md).
+
+## Status shown on the dashboard
+
+| `pipeline_status` | Meaning |
+|---|---|
+| `UNINITIALIZED` | Nothing was loaded yet |
+| `FAILED` | The last thing that happened is a failure, or nothing was ever loaded successfully |
+| `ATTENTION_REQUIRED` | A later run succeeded, but an older failure is still open |
+| `REFRESH_PENDING` | The warehouse is ahead of the published views |
+| `HEALTHY` | No open failure, and the views show the current warehouse |
+
+`publication_status` is `UNINITIALIZED`, `REFRESH_PENDING` or `REFRESHED`, and concerns the PostgreSQL views only. A failure closes when its own batch succeeds later, or by hand with `audit.resolve_failure(id, note)`. A replay of another batch does not hide it.
+
+PostgreSQL cannot know when Power BI was refreshed. The column `read_at` holds the time of the query, so once imported it is the time of the Power BI refresh.
+
+## Roles
+
+| Group role | Can read | Can write |
+|---|---|---|
+| `etl_service` | Staging, warehouse, part of the run log | Staging. The warehouse only through `dw.load_staged_batch` and `analytics.refresh_dashboard` |
+| `bi_analyst` | Warehouse (all stores) and `analytics`, including the quarantine detail. Not the `audit` tables | Nothing |
+| `store_manager` | Dates, products, and the stores and sales assigned to the login | Nothing |
+| `auditor` | `audit` logs and `analytics` governance views | Nothing |
+
+The procedures that write use `SECURITY DEFINER` with a fixed `search_path`. The others use the rights of the caller. To assign a store to a login:
 
 ```sql
 GRANT store_manager TO manager_login;
 INSERT INTO audit.store_manager_store (manager_role, store_key) VALUES ('manager_login', 1);
 ```
 
-## File provenance
+Do not give `bi_analyst` to the same login: PostgreSQL adds up the policies.
 
-- `processed/day1/validated_records.csv` is the complete Day 1 `fact_sales_processed.csv` extracted from the supplied KNIME workflow archive. Its full contents qualify as validated because all 43,900 records are PASS or REVIEW. The three processed dimension files come directly from the supplied KNIME `output/` directory.
-- `processed/day2_valid/validated_records.csv` is a **derived database fixture**. The supplied archive contains the raw batch and documents its 20 PASS results, while the saved sales outputs correspond to the corrupted run. The fixture keeps the original 20 records and mirrors the documented KNIME calculation and classification. The CLI accepts the actual valid export when available.
-- `processed/day2_corrupted/validated_records.csv` and `quarantine/rejected_records.csv` are the actual KNIME outputs for the corrupted run. The product updates and Day 3 failure examples are the original inputs from the KNIME archive.
+## Demonstrations
 
-## Batch and orchestration contract
+Each script cleans up after itself and leaves the data unchanged. Run them as the database owner, `09` as a superuser.
 
-Provide a stable, unique `--batch-name` for each incoming batch. Use the same name and staged rows for retries. A retry records zero warehouse changes and preserves later product updates. Reusing a batch name with different rows raises an error. An exact existing sale under a new batch name is ignored, while a changed payload for an existing sale ID aborts that batch.
+| Script | Shows |
+|---|---|
+| `07_transaction_rollback_demo.sql` | An error in the middle of a load undoes sales, prices, staging and audit |
+| `08_query_optimization.sql` | Index and sequential scan, buffers, medians of seven runs, same result |
+| `09_access_control_demo.sql` | What each role can and cannot do |
+| `10_intermediate_results_demo.sql` | Subqueries, CTE, recursive CTE, temporary table, view, materialized view |
+| `11_concurrency_demo.py` | The five anomalies of the course, write skew, deadlock, locks, savepoint |
+| `12_plpgsql_demo.sql` | `OUT`, `INOUT`, `BEFORE`, statement and `INSTEAD OF` triggers, loops, diagnostics |
 
-The loader accepts final KNIME sales headers by column name. It preserves `business_check`, `revenue_check`, `quality_status`, and the two revenue audit amounts. Sales with REJECT status go to `audit.rejected_records`. An invalid PASS or REVIEW row stops the load, including dimension changes and audit writes in the same transaction. Fact references are enforced for date, product, and store keys. The handoff supplies no customer dimension.
-
-Airflow can invoke `load_batch.py` in one task using a login granted `etl_service`. A caller using its own PostgreSQL connection can use `load_batch(connection, ...)` with a dedicated connection, or implement the same transaction boundary around staging and `CALL dw.load_staged_batch(batch_name, initial)`. The procedure writes to the warehouse under the database owner's privileges. Successful batches are recorded in `audit.etl_run_log`. The CLI records failures in `audit.failed_loads` after rollback when PostgreSQL is reachable. The product trigger records old and new values and the authenticated actor for batch and direct product updates. Retain the original CSVs and task logs for investigation.
+Outputs and measured times: [execution evidence](../07_governance_and_evidence/execution_evidence.md).
