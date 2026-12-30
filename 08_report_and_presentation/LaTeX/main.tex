@@ -35,7 +35,8 @@
 \title{\textbf{\color{navy}Reliable Retail Data Pipeline}\\[6pt]
 \large ESI Applied Data Analytics \& Data Engineering — Workshop \#02}
 \author{Team Members 1, 2, 3 \& 4\\
-\small KNIME $\cdot$ Apache Airflow $\cdot$ PostgreSQL $\cdot$ Power BI}
+\small Member 1: KNIME and data quality $\cdot$ Member 2: PostgreSQL and governance\\
+\small Member 3: Airflow orchestration $\cdot$ Member 4: Analytics and Power BI}
 \date{December 2026}
 
 % Let long identifiers break after an underscore instead of running into the margin
@@ -62,7 +63,7 @@ Workshop \#01 analysed a retail dataset with SQL scripts run by hand and a dashb
 \texttt{day3}, failure cases & 4 & 1 & 0 & 3 & 43,923 \\
 \bottomrule
 \end{tabular}
-\caption{The four batches, run on 28 December 2026 with KNIME.}
+\caption{The four batches, run by the Airflow DAG with KNIME on 30 December 2026.}
 \end{table}
 
 \noindent Final revenue is 2,470,845.67 and gross profit 802,802.72. Both are the same in the raw files, the warehouse and the dashboard views.
@@ -77,7 +78,7 @@ The dataset is a star: 731 dates, 400 products, 20 stores and the sales. One row
 \input{05_analytics_and_dashboard}
 
 \section{Tests}
-\texttt{tests/run\_tests.py} creates its own databases, runs 69 checks and drops them. All passed on 28 December 2026, with the genuine KNIME.
+\texttt{tests/run\_tests.py} creates its own databases, runs 70 checks and drops them. All passed on 30 December 2026, with the genuine KNIME.
 \begin{table}[H]
 \centering\small
 \begin{tabularx}{\textwidth}{lYr}
@@ -97,7 +98,24 @@ KNIME & Four batches and one batch of awkward rows & K1--K5 \\
 \caption{Automated tests.}
 \end{table}
 
-\textbf{Not executed.} The current DAG was not run in Airflow: no Linux with Airflow was available. Its six scripts were run in the same order, with KNIME, by \texttt{run\_without\_airflow.py}. Earlier versions of the DAG did run in Airflow. The refresh of the Power BI file through its own connection was not executed either.
+\subsection{Runs in Airflow}
+The DAG ran in Airflow 3.0.6 under WSL2, with its scheduler, the genuine KNIME and a test server.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Run} & \textbf{What happened} & \textbf{Result} \\
+\midrule
+Four batches & Two runs asked at once: the second waited & 24 tasks of 24 succeeded, status \texttt{HEALTHY} \\
+\texttt{day2} again & Recognised as a replay & 0 rows added \\
+\texttt{day9}, no such file & Three attempts, all logged & Run failed, status \texttt{FAILED}, warehouse unchanged \\
+KNIME step killed, three times & The retry succeeded each time & \texttt{TASK\_KILLED} logged twice out of three \\
+\bottomrule
+\end{tabularx}
+\caption{Runs of the current DAG, 30 December 2026.}
+\end{table}
+
+\textbf{Known limits.} Once, Airflow stopped its task process before calling our callback: that attempt is in the Airflow log, not in \texttt{audit.failed\_loads}. The Airflow of this test was installed offline and needed four adaptations, listed in \texttt{execution\_evidence.md}. The Power BI file was not refreshed through its own connection.
 
 \input{06_llms_in_data_engineering}
 
@@ -107,6 +125,7 @@ KNIME & Four batches and one batch of awkward rows & K1--K5 \\
   \item \textbf{A simulator hid two defects.} A Python stand-in for KNIME passed every test. The genuine KNIME stopped on a key written \texttt{1.0} and turned a sale present twice into eight rows.
   \item \textbf{A batch could be lost.} If another run replaced the staging rows between two steps, the first batch disappeared without an error. The run token now stops this.
   \item \textbf{Old prices came back.} A batch without a product file borrowed the one of \texttt{day1} and loaded it. Borrowed files are now used as context only.
+  \item \textbf{Same file, other fingerprint.} Git changed the line ends of the CSV files, so a fresh copy of the project refused its own files. The fingerprint now ignores line ends.
   \item \textbf{Two systems.} Airflow runs in WSL2, KNIME and PostgreSQL in Windows. Paths are converted and PostgreSQL must accept connections from WSL2.
 \end{itemize}
 
@@ -120,7 +139,7 @@ KNIME & Four batches and one batch of awkward rows & K1--K5 \\
 \end{itemize}
 
 \section{Conclusion}
-A batch can be loaded, repeated, interrupted or wrong, and the warehouse stays correct. Each rejected row keeps its reason and its original values. Each figure of the dashboard can be followed back to the raw file. The next step is a run of the current DAG in Airflow and a refresh of the report on the target machine.
+A batch can be loaded, repeated, interrupted or wrong, and the warehouse stays correct. Each rejected row keeps its reason and its original values. Each figure of the dashboard can be followed back to the raw file. The next step is a refresh of the Power BI report on the target machine.
 
 \appendix
 \section{Supporting Documents}

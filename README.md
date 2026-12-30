@@ -22,6 +22,15 @@ It extends Workshop #01, a set of SQL analyses and a dashboard built on static f
 | [08_report_and_presentation](08_report_and_presentation/Workshop02_Project_Report.pdf) | Report (PDF and LaTeX), slides |
 | [tests](tests/README.md) | Automated tests and their [last results](tests/results.md) |
 
+## Who did what
+
+| Member | Part | Start here |
+|---|---|---|
+| 1 | KNIME preparation and data quality | [03_knime](03_knime/README.md), [quality rules](07_governance_and_evidence/data_quality_rules.md), [KNIME evidence](07_governance_and_evidence/testing_evidence_knime.md) |
+| 2 | PostgreSQL warehouse and governance | [04_database](04_database/README.md), [PostgreSQL validation](07_governance_and_evidence/postgresql_validation.md) |
+| 3 | Airflow orchestration | [05_airflow](05_airflow/README.md), [demo runbook](05_airflow/DEMO_RUNBOOK.md) |
+| 4 | Analytics and dashboard | [Analytics views](04_database/05_analytics_views.sql), [dashboard](06_dashboard/dashboard_changes.md), [handoff](MEMBER4_HANDOFF.md) |
+
 ## Requirements
 
 | Software | Version | Needed for |
@@ -101,6 +110,7 @@ The tests create their own databases and drop only those. The backup never overw
 
 | Message | Cause | Action |
 |---|---|---|
+| `… changed since KNIME wrote it` | A CSV file was edited after KNIME. Line ends do not count | Run the batch again with KNIME |
 | `Staging holds batch …` or `belongs to run …` | Another run replaced the staging rows | Start the batch again from the first step |
 | `Batch name already used with different staged rows` | A delivered batch was changed | Send the corrections under a new batch name |
 | `has the same contents as batch …` | An old batch was renamed | Nothing to load |

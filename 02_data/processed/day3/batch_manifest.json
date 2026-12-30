@@ -1,7 +1,7 @@
 {
   "batch": "day3",
-  "run_token": null,
-  "produced_at": "2026-12-28T18:50:22+00:00",
+  "run_token": "final_day3",
+  "produced_at": "2026-12-30T12:08:31+00:00",
   "raw_sales": {
     "file": "fact_sales_day3.csv",
     "sha256": "2cd9fc64b258af01e2dca8ea749079096979facfb1d302c1bcb92e66660ca416"
@@ -9,23 +9,23 @@
   "files": {
     "fact_sales_processed.csv": {
       "rows": 4,
-      "sha256": "b1f14ac699b3cdf199b679ebc9cb87c09426a690166a99b63de4d385830e1693"
+      "sha256": "9c892a72b9ad6057065cc9ad7e936b670b0e4660f27e46c701646b6b8f2dee72"
     },
     "validated_records.csv": {
       "rows": 2,
-      "sha256": "35a14dd61654d18d13ca411611a1ec7e29d547cd5d5cf96d95baeb2a267086be"
+      "sha256": "820beb3d8a8943b80149613e719f8565f50b63d5a305c15bcb603513a88ec60e"
     },
     "fact_sales_pass.csv": {
       "rows": 2,
-      "sha256": "35a14dd61654d18d13ca411611a1ec7e29d547cd5d5cf96d95baeb2a267086be"
+      "sha256": "820beb3d8a8943b80149613e719f8565f50b63d5a305c15bcb603513a88ec60e"
     },
     "fact_sales_review.csv": {
       "rows": 0,
-      "sha256": "f804fd1d4997236033c43985a6a919f1cf34c75fcf231cb373034c868d538b96"
+      "sha256": "943bd51abc880b6b1142008de921cd25f838ab683339065776f5b1a3e8e1afa0"
     },
     "rejected_records.csv": {
       "rows": 2,
-      "sha256": "066a144a0429928191379e3d7603c38a267c1d34d599b3e51b8b0778fc7aefe7"
+      "sha256": "3a7378908bc01ac9d4ed189ad87db69eec4ddca1ad380cbcce969f0584155a7d"
     }
   }
 }

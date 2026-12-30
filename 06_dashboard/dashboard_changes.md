@@ -61,6 +61,29 @@ The weights are a choice of the team. The score compares products with each othe
 
 **Status** of page 6: see the [database guide](../04_database/README.md#status-shown-on-the-dashboard).
 
+### DAX of the main measures
+
+Read from the model of the delivered file, which holds 49 measures. The windows, ranks and scores are computed in SQL; DAX only adds up or divides.
+
+| Measure | DAX |
+|---|---|
+| Total Revenue | `SUM(mv_monthly_summary[total_revenue])` |
+| Gross Profit | `SUM(mv_monthly_summary[gross_profit])` |
+| Gross Margin % | `100 * DIVIDE([Gross Profit], [Total Revenue])` |
+| Sales | `SUM(mv_monthly_summary[total_orders])` |
+| Units Sold | `SUM(mv_monthly_summary[total_units])` |
+| Average Sale Value | `DIVIDE([Total Revenue], [Sales])` |
+| Growth vs Previous Month % | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[mom_revenue_growth_pct]))` |
+| Revenue, 3-Month Average | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[rolling_3m_avg_revenue]))` |
+| Revenue Since January | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[ytd_cumulative_revenue]))` |
+| Customers in the Month | `IF(HASONEVALUE(mv_monthly_summary[year_month]), SUM(mv_monthly_summary[unique_customers]))` |
+| Class A Products | `CALCULATE([Products], mv_pareto_products[pareto_tier] = "A (Top 80%)") + 0` |
+| Class A Share of Revenue | `100 * DIVIDE(CALCULATE([Pareto Revenue], mv_pareto_products[pareto_tier] = "A (Top 80%)"), CALCULATE([Pareto Revenue], REMOVEFILTERS(mv_pareto_products[pareto_tier])))` |
+| Product Health Score | `IF(HASONEVALUE(mv_product_health_score[product_key]), SUM(mv_product_health_score[health_score]))` |
+| Quarantine Rate % | `100 * DIVIDE([Rows Rejected], [Rows Delivered])` |
+| Pipeline Status | `MAX('analytics v_pipeline_freshness'[pipeline_status])` |
+| Imported in Power BI At | `FORMAT(MAX('analytics v_pipeline_freshness'[read_at]), "yyyy-mm-dd hh:nn")` |
+
 ## 5. Values to check
 
 After the four batches:

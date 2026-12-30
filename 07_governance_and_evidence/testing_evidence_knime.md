@@ -1,6 +1,6 @@
 # KNIME evidence
 
-Workflow `retail_data_prep.knwf`, run with KNIME 5.12.1 and NodePit Batch 1.1.0 on 28 December 2026.
+Workflow `retail_data_prep.knwf`, run with KNIME 5.12.1 and NodePit Batch 1.1.0. Run again on 30 December 2026 by the Airflow DAG and by tests K1 to K5: the 24 CSV files of the four batches are identical, line ends aside.
 
 ## 1. Outputs of each batch
 

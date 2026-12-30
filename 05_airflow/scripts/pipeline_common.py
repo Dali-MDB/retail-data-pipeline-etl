@@ -145,7 +145,8 @@ def check_header(path: Path, columns: list[str], expected: frozenset) -> None:
 
 
 def file_digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """SHA-256 of a CSV file. CRLF counts as LF: Git and ZIP tools change line ends, not data."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def output_path(root: Path, batch: str, name: str) -> Path:

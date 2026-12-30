@@ -1,0 +1,44 @@
+Databases after the runs of airflow_runs.txt, 30 December 2026.
+
+1. Warehouse after final_day1, final_day2, final_day2_corrupted and final_day3
+
+ run_id |   batch_name   |      run_token       |  load_mode  | staged_rows | accepted_rows | review_rows | rejected_rows | sales_inserted | product_rows_applied 
+--------+----------------+----------------------+-------------+-------------+---------------+-------------+---------------+----------------+----------------------
+      1 | day1           | final_day1           | initial     |       43900 |         43900 |         150 |             0 |          43900 |                  400
+      2 | day2           | final_day2           | incremental |          20 |            20 |           0 |             0 |             20 |                    3
+      3 | day2_corrupted | final_day2_corrupted | incremental |           8 |             2 |           2 |             6 |              2 |                    0
+      4 | day3           | final_day3           | incremental |           4 |             1 |           0 |             3 |              1 |                    0
+(4 rows)
+
+ fact_sales | dim_change_audit | rejected_records | etl_run_log | dq_checks_log | failed_loads 
+------------+------------------+------------------+-------------+---------------+--------------
+      43923 |                3 |                9 |           4 |            36 |            0
+(1 row)
+
+ pipeline_status | publication_status | published_batch_name | published_sales | published_revenue | open_failures 
+-----------------+--------------------+----------------------+-----------------+-------------------+---------------
+ HEALTHY         | REFRESHED          | day3                 |           43923 |        2470845.67 |             0
+(1 row)
+
+2. Copy of that database, after the runs whose name starts with fail_
+
+ run_id | batch_name |      run_token      | load_mode | sales_inserted 
+--------+------------+---------------------+-----------+----------------
+      5 | day2       | fail_replay_day2    | replay    |              0
+      6 | day3       | fail_killed_day3    | replay    |              0
+      7 | day3       | fail_killed_task    | replay    |              0
+      8 | day3       | fail_killed_again_2 | replay    |              0
+      9 | day3       | fail_killed_again_3 | replay    |              0
+(5 rows)
+
+ batch_name |      run_token      |  task_id  | try_number | error_category |  exception_type   | final_failure |      failed_at      
+------------+---------------------+-----------+------------+----------------+-------------------+---------------+---------------------
+ day9       | fail_missing_day9   | run_knime |          1 | FILE           | FileNotFoundError | f             | 2026-12-30 13:11:30
+ day9       | fail_missing_day9   | run_knime |          2 | FILE           | FileNotFoundError | f             | 2026-12-30 13:12:32
+ day9       | fail_missing_day9   | run_knime |          3 | FILE           | FileNotFoundError | t             | 2026-12-30 13:13:34
+ day3       | fail_killed_again_2 | run_knime |          1 | TASK_KILLED    | AirflowException  | f             | 2026-12-30 13:20:33
+ day3       | fail_killed_again_3 | run_knime |          1 | TASK_KILLED    | AirflowException  | f             | 2026-12-30 13:22:26
+(5 rows)
+
+Status right after fail_missing_day9: FAILED, 1 open failure, 43,923 sales.
+Status after the next successful batch: ATTENTION_REQUIRED. After audit.resolve_failure: HEALTHY.

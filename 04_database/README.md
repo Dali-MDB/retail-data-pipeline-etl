@@ -9,7 +9,7 @@ Database `retail_dw`, PostgreSQL 16 or later. Installation: see the [project REA
 | `install.sql` | Runs `00` to `06` and `comments.sql` on an empty database. Refuses an existing warehouse |
 | `00_create_roles.sql` | The four group roles. They belong to the server, not to the database |
 | `00_init_schemas.sql`, `01`, `02`, `03` | Schemas, staging tables, warehouse tables, audit tables and triggers |
-| `04_incremental_loading.sql` | Conversion functions, quality rules, load procedure, reconciliation |
+| `04_functions_and_procedures.sql` | Conversion functions, quality rules, load procedure, reconciliation |
 | `05_analytics_views.sql` | Four materialized views, three governance views, refresh procedure |
 | `06_rbac_and_rls.sql` | Privileges and row-level security |
 | `comments.sql` | Description of each table, column and routine. Source of the data dictionary |

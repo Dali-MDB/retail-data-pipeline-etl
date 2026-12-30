@@ -24,7 +24,7 @@ The quality gate passes when no **accepted** row is faulty. A batch can pass and
 | Retries | Two, one minute apart |
 | Timeout | 15 minutes for each task |
 | Two runs at once | The second waits, `max_active_runs=1`. This protects only the DAG. The database also checks who owns the staging rows |
-| Failure log | Each failed attempt goes to `audit.failed_loads` with batch, run, task, attempt, kind of error and SQLSTATE if there is one. A task killed by its timeout is logged by the callback |
+| Failure log | Each failed attempt goes to `audit.failed_loads` with batch, run, task, attempt, kind of error and SQLSTATE if there is one. A task killed by its timeout is logged by the callback. If Airflow stops the task process before the callback, only the Airflow log keeps the attempt: seen once in our tests |
 
 The six tasks are separate transactions. If a task fails, the ones before it are already committed. Starting the batch again is safe: a batch already loaded is recognised and adds nothing.
 
@@ -63,7 +63,12 @@ airflow dags test retail_etl_pipeline 2026-01-04 --conf '{"batch": "day2_corrupt
 airflow dags test retail_etl_pipeline 2026-01-05 --conf '{"batch": "day3"}'
 ```
 
-For the web page, run `airflow standalone` and use **Trigger**. With the default SQLite metadata database, some attempts failed in our tests: use a PostgreSQL database for `AIRFLOW__DATABASE__SQL_ALCHEMY_CONN`.
+For the web page, run `airflow standalone` and use **Trigger**. With the default SQLite metadata database, some attempts failed in our tests: use a PostgreSQL database, separate from `retail_dw`. Airflow then also needs the driver `asyncpg`:
+
+```bash
+pip install asyncpg --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.0.6/constraints-3.12.txt
+export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="postgresql+psycopg2://<user>:<password>@<windows-host>:5432/airflow_meta"
+```
 
 **Without Airflow**, the same six scripts run in the same order:
 

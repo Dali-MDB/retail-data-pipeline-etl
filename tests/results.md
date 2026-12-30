@@ -1,6 +1,6 @@
 # Test results
 
-Written by `tests/run_tests.py` on 2026-12-28, PostgreSQL 17.11, Python 3.11.5, Windows. 69 PASSED, 0 FAILED, 0 NOT EXECUTED.
+Written by `tests/run_tests.py` on 2026-12-30, PostgreSQL 17.11, Python 3.11.5, Windows. 70 PASSED, 0 FAILED, 0 NOT EXECUTED.
 
 | ID | Scenario | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|
@@ -23,6 +23,7 @@ Written by `tests/run_tests.py` on 2026-12-28, PostgreSQL 17.11, Python 3.11.5, 
 | T17 | Missing KNIME output | rejected_records.csv deleted | Explicit error, staging unchanged | refused: KNIME output missing | PASSED |
 | T18 | Unexpected header | column renamed in the raw file or in an output | Refused before the database | refused: unexpected CSV header | PASSED |
 | T18b | Output changed after KNIME | one digit edited by hand | Refused: the file no longer matches the manifest | refused: changed since KNIME wrote it | PASSED |
+| T18e | Line ends changed by Git or a ZIP tool | every CSV file of day2 with LF, then with CRLF | Same manifest accepted, batch loaded once | [('incremental', 20), ('replay', 0)] | PASSED |
 | T18c | Outputs of another run | manifest without the current run id | Refused under Airflow | refused: were produced by run | PASSED |
 | T18d | Workflow whose nodes changed | path node 200 removed | Refused before KNIME starts | 12 paths patched; refused: 9999 | PASSED |
 | T19 | Invalid quantities | 0, -1, 1.5, 3000000000 | 4 INVALID_QUANTITY | ['INVALID_QUANTITY', 'INVALID_QUANTITY', 'INVALID_QUANTITY', 'INVALID_QUANTITY'] | PASSED |

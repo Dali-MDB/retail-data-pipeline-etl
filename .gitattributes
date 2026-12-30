@@ -1,0 +1,8 @@
+# Same bytes on Windows, Linux and in archives: text files always use LF.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.pptx binary
+*.xlsx binary
+*.pbix binary
+*.knwf binary

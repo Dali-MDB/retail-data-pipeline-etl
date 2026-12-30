@@ -326,6 +326,22 @@ def _(db):
     return contract(db, edit, "changed since KNIME wrote it")
 
 
+@test("T18e", "Line ends changed by Git or a ZIP tool", "every CSV file of day2 with LF, then with CRLF", "Same manifest accepted, batch loaded once")
+def _(db):
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        for part in ("raw", "processed", "quarantine"):
+            shutil.copytree(ROOT / "02_data" / part / "day2", root / "02_data" / part / "day2")
+        for ending in (b"\n", b"\r\n"):
+            for path in root.rglob("*.csv"):
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", ending))
+            for name in ("load_staging.py", "run_dq_checks.py", "load_dw.py"):
+                code, output = db.script(name, "--batch", "day2", PROJECT_ROOT=folder)
+                assert code == 0, output[-500:]
+    return equal(db.rows("SELECT load_mode, sales_inserted FROM audit.etl_run_log WHERE batch_name = 'day2' ORDER BY run_id"),
+                 [("incremental", 20), ("replay", 0)])
+
+
 @test("T18c", "Outputs of another run", "manifest without the current run id", "Refused under Airflow")
 def _(db):
     code, output = db.script("load_staging.py", "--batch", "day2", ETL_RUN_TOKEN="another-run")
